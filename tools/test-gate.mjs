@@ -36,7 +36,13 @@ const FILES = [
   'index.html',
   'kjv-verses.json',
   'tools/audit.mjs',
-  'tools/kjv-structure.json'
+  'tools/app-source.mjs',
+  'tools/kjv-structure.json',
+  // The data packs live in scripts/*.js now; the audit reads them.
+  ...fs.readdirSync(path.join(ROOT, 'scripts'))
+      .filter(name => name.endsWith('.js'))
+      .sort()
+      .map(name => 'scripts/' + name)
 ];
 
 /* Each mutation: what it breaks, where, how, and what the audit must say. */
@@ -45,7 +51,7 @@ const MUTATIONS = [
 
   {
     name: 'a pack under-declares how many chapters it covers',
-    file: 'index.html',
+    file: 'scripts/02-pack.js',
     find: '    Genesis: 50,',
     replace: '    Genesis: 49,',
     expect: /declares 49 chapters for "Genesis"/
@@ -63,7 +69,7 @@ const MUTATIONS = [
 
   {
     name: 'a commentary reference runs past the end of a chapter',
-    file: 'index.html',
+    file: 'scripts/01-tracker-core.js',
     find: 'Genesis 49:33\u201350:1',
     replace: 'Genesis 49:33\u201350:99',
     expect: /Genesis 50:99/
@@ -71,7 +77,7 @@ const MUTATIONS = [
 
   {
     name: 'a commentary reference points at a verse that does not exist',
-    file: 'index.html',
+    file: 'scripts/01-tracker-core.js',
     find: 'Genesis 49:33\u201350:1',
     replace: 'Genesis 1:99',
     expect: /Genesis 1:99/
@@ -119,7 +125,7 @@ const MUTATIONS = [
 
   {
     name: 'a row drops its sub-verse letter, contradicting a real row',
-    file: 'index.html',
+    file: 'scripts/05-pack.js',
     find: '"61:1\u20132a \u2014 the acceptable year"',
     replace: '"61:1\u20132 \u2014 the acceptable year"',
     then: {
@@ -131,7 +137,7 @@ const MUTATIONS = [
 
   {
     name: 'a real row is added beside an auto-fill placeholder',
-    file: 'index.html',
+    file: 'scripts/02-pack.js',
     find: '      "Exodus", 3, "3:7\u201310",',
     replace: `        "Exodus", 3, "\u2014",
         "No new explicit predictive prophecy.",
@@ -147,7 +153,7 @@ const MUTATIONS = [
 
   {
     name: 'a passage runs backwards across chapters',
-    file: 'index.html',
+    file: 'scripts/05-pack.js',
     find: '"3:16\u20134:1"',
     replace: '"4:1\u20133:16"',
     expect: /runs backwards/
@@ -155,7 +161,7 @@ const MUTATIONS = [
 
   {
     name: 'a passage begins in a chapter other than its row',
-    file: 'index.html',
+    file: 'scripts/05-pack.js',
     find: '"3:16\u20134:1"',
     replace: '"5:16\u20136:1"',
     expect: /begins in chapter 5/
@@ -163,7 +169,7 @@ const MUTATIONS = [
 
   {
     name: 'a cross-chapter passage runs past the end of its last chapter',
-    file: 'index.html',
+    file: 'scripts/05-pack.js',
     find: '"3:16\u20134:1"',
     replace: '"3:16\u20134:99"',
     expect: /4:99|Isaiah 4 has 6 verses/
@@ -171,7 +177,7 @@ const MUTATIONS = [
 
   {
     name: 'a commentary reference names a chapter that does not exist',
-    file: 'index.html',
+    file: 'scripts/01-tracker-core.js',
     find: 'Genesis 49:33\u201350:1',
     replace: 'Genesis 51:1',
     expect: /Genesis 51/
@@ -179,7 +185,7 @@ const MUTATIONS = [
 
   {
     name: 'a prophecy row has no cross-references in its commentary',
-    file: 'index.html',
+    file: 'scripts/01-tracker-core.js',
     find: '"The judgment is imposed immediately. Its literal and symbolic dimensions are interpreted differently. Cross-references: 3:14 \u2192 Deuteronomy 28:15, Psalms 72:9. Concordances: 3:14 \u2192 serpent, belly, cursed."',
     replace: '"The judgment is imposed immediately. Its literal and symbolic dimensions are interpreted differently. Concordances: 3:14 \u2192 serpent, belly, cursed."',
     expect: /Genesis 3 \(3:14\) has no cross-references/
@@ -187,7 +193,7 @@ const MUTATIONS = [
 
   {
     name: 'a prophecy row has no concordances in its commentary',
-    file: 'index.html',
+    file: 'scripts/01-tracker-core.js',
     find: '"The judgment is imposed immediately. Its literal and symbolic dimensions are interpreted differently. Cross-references: 3:14 \u2192 Deuteronomy 28:15, Psalms 72:9. Concordances: 3:14 \u2192 serpent, belly, cursed."',
     replace: '"The judgment is imposed immediately. Its literal and symbolic dimensions are interpreted differently. Cross-references: 3:14 \u2192 Deuteronomy 28:15, Psalms 72:9."',
     expect: /Genesis 3 \(3:14\) has no concordances/
@@ -195,7 +201,7 @@ const MUTATIONS = [
 
   {
     name: 'a chapter gets a second "no prophecy" row',
-    file: 'index.html',
+    file: 'scripts/01-tracker-core.js',
     find: '    [1, "\u2014",\n      "No new explicit predictive prophecy.",',
     replace: `    [1, "\u2014",
       "No new explicit predictive prophecy.",

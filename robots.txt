@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://ajaycrpns.github.io/left-behind-christian-guide-rapture-tribulation-antichrist.github.io/sitemap.xml

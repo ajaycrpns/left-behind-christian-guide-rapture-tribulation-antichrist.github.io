@@ -24,6 +24,7 @@ import path from 'node:path';
 import os from 'node:os';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
+import { readAppSource } from './app-source.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const argv = process.argv.slice(2);
@@ -60,7 +61,7 @@ for (const file of fs.readdirSync(sourceDir)) {
 
 /* ---------- read the tracker rows ---------- */
 
-const html = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
+const html = readAppSource(ROOT); // index.html plus scripts/*.js
 const rows = [];
 const packRe = /const\s+(rawData|pack\d+Rows)\s*=\s*(\[[\s\S]*?\n  \]);/g;
 let match;

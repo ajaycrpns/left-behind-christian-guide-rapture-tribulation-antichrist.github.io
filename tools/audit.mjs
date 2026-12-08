@@ -28,12 +28,15 @@ const INDEX = path.join(ROOT, 'index.html');
 const STRUCTURE = path.join(ROOT, 'tools/kjv-structure.json');
 const VERSES = path.join(ROOT, 'kjv-verses.json');
 
+import { readAppSource } from './app-source.mjs';
+
 const errors = [];
 const warnings = [];
 const fail = message => errors.push(message);
 const warn = message => warnings.push(message);
 
-const html = fs.readFileSync(INDEX, 'utf8');
+// index.html plus scripts/*.js (the data packs moved out of the HTML).
+const html = readAppSource(ROOT);
 const structure = JSON.parse(fs.readFileSync(STRUCTURE, 'utf8'));
 let cited = null;
 let citedInvalid = false;
@@ -98,7 +101,7 @@ function readRows(source) {
 
 const rows = readRows(html);
 if (!rows.length) {
-  console.error('No tracker rows could be read from index.html.');
+  console.error('No tracker rows could be read from index.html or scripts/*.js.');
   process.exit(1);
 }
 
@@ -544,7 +547,7 @@ if (!cited && !citedInvalid) {
  * 9. report
  * --------------------------------------------------------------- */
 
-console.log(`rows read from index.html : ${rows.length.toLocaleString()}`);
+console.log(`rows read from app source  : ${rows.length.toLocaleString()}`);
 console.log(`books / chapters in canon : ${canonicalBooks.length} / ${canonicalBooks.reduce((n, b) => n + maxChapter(b), 0).toLocaleString()}`);
 console.log(`prose cross-references    : ${proseCount.toLocaleString()}`);
 

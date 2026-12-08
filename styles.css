@@ -1,0 +1,3432 @@
+    :root {
+      --blue: #1d4ed8;
+      --blue-light: #dbeafe;
+      --green: #166534;
+      --green-light: #dcfce7;
+      --amber: #92400e;
+      --amber-light: #fef3c7;
+      --purple: #6b21a8;
+      --purple-light: #f3e8ff;
+      --red: #9f1239;
+      --red-light: #ffe4e6;
+      --gray: #475569;
+      --gray-light: #f1f5f9;
+      --border: #cbd5e1;
+      --background: #f8fafc;
+      --text: #172033;
+      /* Live height of the sticky view-mode bar, synced by ResizeObserver
+         in 11-app.js — sticky panels tuck below it instead of under it. */
+      --viewbar-h: 64px;
+    }
+    * {
+      box-sizing: border-box;
+    }
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+    .skip-link {
+      position: absolute;
+      left: -9999px;
+      top: 0;
+      z-index: 10000;
+      padding: 10px 16px;
+      background: var(--blue);
+      color: #fff;
+      font-weight: bold;
+      border-radius: 0 0 6px 0;
+      text-decoration: none;
+    }
+    .skip-link:focus {
+      left: 0;
+      top: 0;
+    }
+    :focus-visible {
+      outline: 3px solid var(--blue);
+      outline-offset: 2px;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+    body {
+      margin: 0;
+      background: var(--background);
+      color: var(--text);
+      font-family: Arial, Helvetica, sans-serif;
+      line-height: 1.45;
+    }
+    .container {
+      width: min(1600px, 96%);
+      margin: 25px auto 60px;
+    }
+    h1 {
+      margin-bottom: 5px;
+    }
+    .subtitle {
+      margin-top: 0;
+      color: #475569;
+    }
+    .notice {
+      padding: 14px 16px;
+      margin: 18px 0;
+      background: #eff6ff;
+      border-left: 5px solid var(--blue);
+      border-radius: 5px;
+    }
+    .summary {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
+      gap: 10px;
+      margin: 18px 0;
+    }
+    .summary-card {
+      padding: 12px 14px;
+      background: white;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      box-shadow: 0 1px 3px rgba(0,0,0,.05);
+      cursor: pointer;
+      transition: border-color 0.15s, background-color 0.15s, transform 0.1s;
+      user-select: none;
+      font: inherit;
+      color: inherit;
+      text-align: left;
+      -webkit-appearance: none;
+      appearance: none;
+    }
+    .summary-card:hover {
+      border-color: var(--blue);
+      background: #f8fafc;
+      transform: translateY(-1px);
+    }
+    .summary-card.active-card {
+      border-color: var(--blue);
+      background: #eff6ff;
+      box-shadow: 0 0 0 2px #bfdbfe;
+    }
+    .summary-card strong {
+      display: block;
+      font-size: 1.45rem;
+      color: var(--blue);
+    }
+    .summary-card.card-fulfilled strong { color: var(--green); }
+    .summary-card.card-future strong { color: #c2410c; }
+    .summary-card.card-partial strong { color: var(--amber); }
+    .summary-card.card-conditional strong { color: var(--purple); }
+    .summary-card.card-disputed strong { color: var(--red); }
+    .controls {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+      gap: 10px;
+      align-items: center;
+      margin-bottom: 10px;
+      padding: 14px;
+      background: white;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+    }
+    .filter-panels {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 15px;
+      padding: 12px 14px;
+      background: white;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+    }
+    .filter-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px 10px;
+    }
+    .filter-group + .filter-group {
+      padding-top: 10px;
+      border-top: 1px dashed #e2e8f0;
+    }
+    .filter-group-title {
+      font-size: 12px;
+      font-weight: bold;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--gray);
+      margin-right: 4px;
+      white-space: nowrap;
+    }
+    .category-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      background: #f8fafc;
+      font-size: 12.5px;
+      font-weight: bold;
+      cursor: pointer;
+      user-select: none;
+      transition: background-color 0.15s, border-color 0.15s, opacity 0.15s;
+    }
+    .category-pill:hover {
+      border-color: #94a3b8;
+    }
+    .category-pill input {
+      min-height: auto;
+      margin: 0;
+      padding: 0;
+      cursor: pointer;
+    }
+    .category-pill.unchecked {
+      opacity: 0.5;
+      background: #fff;
+    }
+    .category-pill-count {
+      font-size: 11px;
+      font-weight: normal;
+      color: var(--gray);
+      background: rgba(255,255,255,0.85);
+      padding: 1px 6px;
+      border-radius: 999px;
+      border: 1px solid #e2e8f0;
+    }
+    .preset-buttons {
+      display: inline-flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      margin-left: auto;
+    }
+    .preset-btn {
+      min-height: 28px;
+      padding: 3px 9px;
+      font-size: 11.5px;
+      font-weight: bold;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      background: #f8fafc;
+      color: var(--text);
+      cursor: pointer;
+    }
+    .preset-btn:hover {
+      background: var(--blue-light);
+      border-color: #93c5fd;
+      color: var(--blue);
+    }
+    .option-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 10px;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      background: #f8fafc;
+      font-size: 12.5px;
+      cursor: pointer;
+      user-select: none;
+      white-space: nowrap;
+    }
+    .option-chip:hover {
+      background: #eff6ff;
+      border-color: #93c5fd;
+    }
+    .option-chip input {
+      min-height: auto;
+      margin: 0;
+      padding: 0;
+      cursor: pointer;
+    }
+    .option-chip:has(input:checked) {
+      background: #eff6ff;
+      border-color: var(--blue);
+      color: #1e3a8a;
+      font-weight: bold;
+    }
+    table.hide-table-xrefs .row-xrefs,
+    table.hide-table-xrefs .row-xrefs-details {
+      display: none !important;
+    }
+    table.hide-table-concs .row-concs,
+    table.hide-table-concs .row-concs-details {
+      display: none !important;
+    }
+    .row-concs {
+      margin-top: 4px;
+      padding-top: 4px;
+      border-top: 1px dashed #cbd5e1;
+      font-size: 11.5px;
+      line-height: 1.45;
+      color: #475569;
+    }
+    .row-concs-label {
+      font-weight: bold;
+      color: #7c2d12;
+    }
+    .row-concs-details {
+      margin-top: 4px;
+      padding-top: 4px;
+      border-top: 1px dashed #cbd5e1;
+      font-size: 11.5px;
+      color: #475569;
+    }
+    .row-concs-summary {
+      cursor: pointer;
+      font-weight: bold;
+      color: #9a3412;
+      user-select: none;
+    }
+    .row-concs-summary:hover {
+      text-decoration: underline;
+    }
+    .conc-chip {
+      padding: 2px 7px;
+      border: 1px solid #fed7aa;
+      border-radius: 999px;
+      background: #fff7ed;
+      color: #9a3412;
+      font-family: Arial, Helvetica, sans-serif;
+      font-size: 11px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+    .conc-chip:hover {
+      background: #ffedd5;
+      border-color: #f97316;
+    }
+    .table-conc-word {
+      color: #9a3412;
+      font-weight: bold;
+      cursor: pointer;
+      text-decoration: underline dotted;
+    }
+    .table-conc-word:hover {
+      color: var(--blue);
+      text-decoration: underline;
+    }
+    .table-xref-link {
+      color: var(--blue);
+      font-weight: bold;
+      cursor: pointer;
+      text-decoration: underline dotted;
+    }
+    .table-xref-link:hover {
+      color: #1e40af;
+      text-decoration: underline;
+      background: rgba(29, 78, 216, 0.08);
+      border-radius: 3px;
+    }
+    .view-mode-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin: 14px 0;
+      padding: 10px 14px;
+      background: white;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      box-shadow: 0 1px 3px rgba(0,0,0,.05);
+    }
+    .view-mode-tabs {
+      display: inline-flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .view-mode-btn {
+      min-height: 36px;
+      padding: 6px 14px;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      background: #f8fafc;
+      color: var(--text);
+      font-size: 13.5px;
+      font-weight: bold;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .view-mode-btn:hover {
+      border-color: var(--blue);
+      color: var(--blue);
+      background: #eff6ff;
+    }
+    .view-mode-btn.active {
+      background: var(--blue);
+      border-color: var(--blue);
+      color: white;
+      box-shadow: 0 1px 4px rgba(29, 78, 216, 0.28);
+    }
+    .view-mode-hint {
+      font-size: 12.5px;
+      color: var(--gray);
+    }
+    .workspace-grid {
+      display: block;
+    }
+    .workspace-grid.mode-tracker #bibleModeSection,
+    .workspace-grid.mode-tracker #concordanceSection,
+    .workspace-grid.mode-tracker #timelineSection,
+    .workspace-grid.mode-tracker #harmonySection,
+    .workspace-grid.mode-tracker #eschatologySection,
+    .workspace-grid.mode-tracker #studyHubSection {
+      display: none;
+    }
+    .workspace-grid.mode-bible #trackerPane,
+    .workspace-grid.mode-bible #concordanceSection,
+    .workspace-grid.mode-bible #timelineSection,
+    .workspace-grid.mode-bible #harmonySection,
+    .workspace-grid.mode-bible #eschatologySection,
+    .workspace-grid.mode-bible #studyHubSection {
+      display: none;
+    }
+    .workspace-grid.mode-concordance #trackerPane,
+    .workspace-grid.mode-concordance #bibleModeSection,
+    .workspace-grid.mode-concordance #timelineSection,
+    .workspace-grid.mode-concordance #harmonySection,
+    .workspace-grid.mode-concordance #eschatologySection,
+    .workspace-grid.mode-concordance #studyHubSection {
+      display: none;
+    }
+    .workspace-grid.mode-split #concordanceSection,
+    .workspace-grid.mode-split #timelineSection,
+    .workspace-grid.mode-split #harmonySection,
+    .workspace-grid.mode-split #eschatologySection,
+    .workspace-grid.mode-split #studyHubSection {
+      display: none;
+    }
+    .workspace-grid.mode-timeline #trackerPane,
+    .workspace-grid.mode-timeline #bibleModeSection,
+    .workspace-grid.mode-timeline #concordanceSection,
+    .workspace-grid.mode-timeline #harmonySection,
+    .workspace-grid.mode-timeline #eschatologySection,
+    .workspace-grid.mode-timeline #studyHubSection {
+      display: none;
+    }
+    .workspace-grid.mode-harmony #trackerPane,
+    .workspace-grid.mode-harmony #bibleModeSection,
+    .workspace-grid.mode-harmony #concordanceSection,
+    .workspace-grid.mode-harmony #timelineSection,
+    .workspace-grid.mode-harmony #eschatologySection,
+    .workspace-grid.mode-harmony #studyHubSection {
+      display: none;
+    }
+    .workspace-grid.mode-eschatology #trackerPane,
+    .workspace-grid.mode-eschatology #bibleModeSection,
+    .workspace-grid.mode-eschatology #concordanceSection,
+    .workspace-grid.mode-eschatology #timelineSection,
+    .workspace-grid.mode-eschatology #harmonySection,
+    .workspace-grid.mode-eschatology #studyHubSection {
+      display: none;
+    }
+    .workspace-grid.mode-studyhub #trackerPane,
+    .workspace-grid.mode-studyhub #bibleModeSection,
+    .workspace-grid.mode-studyhub #concordanceSection,
+    .workspace-grid.mode-studyhub #timelineSection,
+    .workspace-grid.mode-studyhub #harmonySection,
+    .workspace-grid.mode-studyhub #eschatologySection {
+      display: none;
+    }
+    .workspace-grid.mode-split {
+      display: grid;
+      grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+      gap: 16px;
+      align-items: start;
+    }
+    .workspace-grid.mode-split #bibleModeSection {
+      position: sticky;
+      top: calc(var(--viewbar-h) + 16px);
+      max-height: calc(100vh - var(--viewbar-h) - 32px);
+      overflow-y: auto;
+    }
+    @media (max-width: 1100px) {
+      .workspace-grid.mode-split {
+        grid-template-columns: 1fr;
+      }
+      .workspace-grid.mode-split #bibleModeSection {
+        position: static;
+        max-height: none;
+      }
+    }
+    .bible-mode-section {
+      background: white;
+      border: 2px solid var(--blue);
+      border-radius: 10px;
+      box-shadow: 0 2px 8px rgba(0,0,0,.07);
+      overflow: hidden;
+      margin-bottom: 18px;
+    }
+    .bible-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      padding: 12px 14px;
+      background: var(--blue-light);
+      border-bottom: 1px solid #bfdbfe;
+    }
+    .bible-toolbar select,
+    .bible-toolbar input[type="search"],
+    .bible-toolbar button {
+      min-height: 34px;
+      padding: 5px 10px;
+      font-size: 13px;
+    }
+    .bible-search-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 14px;
+      background: #f8fafc;
+      border-bottom: 1px solid var(--border);
+    }
+    .bible-search-bar input[type="search"] {
+      flex: 1 1 220px;
+      min-height: 34px;
+      padding: 5px 10px;
+      font-size: 13px;
+    }
+    .bible-options-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      padding: 9px 14px;
+      background: #ffffff;
+      border-bottom: 1px solid var(--border);
+    }
+    .bible-font-controls {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      margin-left: auto;
+    }
+    .bible-font-btn {
+      min-height: 28px !important;
+      padding: 2px 8px !important;
+      font-size: 12px !important;
+      font-weight: bold;
+    }
+    .bible-chapter-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      padding: 10px 14px;
+      background: #f8fafc;
+      border-bottom: 1px solid var(--border);
+      max-height: 190px;
+      overflow-y: auto;
+    }
+    .bible-chapter-grid[hidden] {
+      display: none !important;
+    }
+    .bible-ch-pill {
+      min-width: 36px;
+      min-height: 30px;
+      padding: 3px 7px;
+      font-size: 12px;
+      font-weight: bold;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      background: white;
+      color: var(--text);
+      cursor: pointer;
+      position: relative;
+    }
+    .bible-ch-pill:hover {
+      border-color: var(--blue);
+      color: var(--blue);
+      background: #eff6ff;
+    }
+    .bible-ch-pill.active {
+      background: var(--blue);
+      border-color: var(--blue);
+      color: white;
+    }
+    .bible-ch-pill.has-prophecy::after {
+      content: "";
+      position: absolute;
+      top: 3px;
+      right: 3px;
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--green);
+    }
+    .bible-ch-pill.has-future::after {
+      background: #ea580c;
+    }
+    .bible-chapter-banner {
+      padding: 12px 16px;
+      background: #f8fafc;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .bible-chapter-title {
+      font-size: 1.2rem;
+      font-weight: bold;
+      color: #1e293b;
+    }
+    .bible-chapter-sub {
+      font-size: 12.5px;
+      color: var(--gray);
+      margin-left: 8px;
+    }
+    .bible-prophecy-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .bible-reader-body {
+      padding: 16px 20px;
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: var(--bible-font-size, 16px);
+      line-height: 1.72;
+      max-height: 75vh;
+      overflow-y: auto;
+    }
+    .bible-verse-item {
+      padding: 6px 10px;
+      margin-bottom: 6px;
+      border-radius: 6px;
+      border-left: 3px solid transparent;
+      transition: background-color 0.2s;
+    }
+    .bible-verse-item:hover {
+      background: #f8fafc;
+    }
+    .bible-verse-item.prophetic-verse {
+      background: #fefce8;
+      border-left-color: #eab308;
+    }
+    .bible-verse-item.prophetic-Fulfilled {
+      background: #f0fdf4;
+      border-left-color: #16a34a;
+    }
+    .bible-verse-item.prophetic-Future {
+      background: #fff7ed;
+      border-left-color: #ea580c;
+    }
+    .bible-verse-item.prophetic-Disputed {
+      background: #fef2f2;
+      border-left-color: #dc2626;
+    }
+    .bible-verse-item.prophetic-Conditional {
+      background: #faf5ff;
+      border-left-color: #9333ea;
+    }
+    .bible-verse-item.target-flash {
+      outline: 2px solid var(--blue);
+      background: #dbeafe !important;
+    }
+    .bible-verse-header {
+      display: inline;
+    }
+    .bible-verse-num {
+      font-family: Arial, Helvetica, sans-serif;
+      font-size: 12px;
+      font-weight: bold;
+      color: var(--blue);
+      margin-right: 6px;
+      user-select: none;
+      cursor: pointer;
+    }
+    .bible-verse-badges {
+      display: inline-flex;
+      gap: 4px;
+      margin-left: 8px;
+      vertical-align: middle;
+      font-family: Arial, Helvetica, sans-serif;
+    }
+    .bible-inline-prophecy-card {
+      margin: 8px 0 12px 14px;
+      padding: 10px 14px;
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      border-left: 4px solid var(--blue);
+      border-radius: 6px;
+      font-family: Arial, Helvetica, sans-serif;
+      font-size: 13px;
+      line-height: 1.45;
+      box-shadow: 0 1px 2px rgba(0,0,0,.04);
+    }
+    .bible-inline-prophecy-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 5px;
+      font-weight: bold;
+    }
+    .bible-inline-prophecy-notes {
+      color: #334155;
+      margin-top: 4px;
+    }
+    .bible-reader-body.paragraph-mode .bible-verse-item {
+      display: inline;
+      padding: 2px 4px;
+      margin: 0;
+      border-left: none;
+    }
+    .bible-reader-body.paragraph-mode .verse-xrefs,
+    .bible-reader-body.paragraph-mode .bible-inline-prophecy-card {
+      display: none;
+    }
+    .bible-search-results {
+      padding: 12px 16px;
+      background: #fffbeb;
+      border-bottom: 1px solid #fde68a;
+      max-height: 280px;
+      overflow-y: auto;
+      font-size: 13px;
+    }
+    .bible-search-results[hidden] {
+      display: none !important;
+    }
+    .bible-search-hit {
+      padding: 6px 8px;
+      border-bottom: 1px solid #fef3c7;
+      cursor: pointer;
+      display: flex;
+      gap: 8px;
+      align-items: baseline;
+    }
+    .bible-search-hit:hover {
+      background: #fef3c7;
+    }
+    .bible-search-hit-ref {
+      font-weight: bold;
+      color: var(--blue);
+      white-space: nowrap;
+    }
+    .clickable-word {
+      cursor: pointer;
+      border-radius: 3px;
+      transition: background-color 0.12s, color 0.12s;
+    }
+    .clickable-word:hover {
+      background: #dbeafe;
+      color: var(--blue);
+    }
+    .concordance-section {
+      background: white;
+      border: 2px solid var(--blue);
+      border-radius: 10px;
+      box-shadow: 0 2px 8px rgba(0,0,0,.07);
+      overflow: hidden;
+      margin-bottom: 18px;
+    }
+    .concordance-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      padding: 12px 14px;
+      background: var(--blue-light);
+      border-bottom: 1px solid #bfdbfe;
+    }
+    .concordance-toolbar input[type="search"] {
+      flex: 1 1 240px;
+      min-height: 35px;
+      padding: 6px 10px;
+      font-size: 13.5px;
+    }
+    .concordance-toolbar select,
+    .concordance-toolbar button {
+      min-height: 35px;
+      padding: 5px 10px;
+      font-size: 13px;
+    }
+    .concordance-az-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 4px;
+      padding: 8px 14px;
+      background: #f8fafc;
+      border-bottom: 1px solid var(--border);
+    }
+    .conc-az-btn {
+      min-width: 29px;
+      min-height: 28px;
+      padding: 2px 6px;
+      border: 1px solid #cbd5e1;
+      border-radius: 5px;
+      background: white;
+      font-size: 12px;
+      font-weight: bold;
+      color: var(--text);
+      cursor: pointer;
+    }
+    .conc-az-btn:hover {
+      border-color: var(--blue);
+      color: var(--blue);
+      background: #eff6ff;
+    }
+    .conc-az-btn.active {
+      background: var(--blue);
+      border-color: var(--blue);
+      color: white;
+    }
+    .concordance-lexicon-bar {
+      padding: 10px 14px;
+      background: #fffbeb;
+      border-bottom: 1px solid #fde68a;
+    }
+    .concordance-lexicon-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 6px;
+    }
+    .conc-topic-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 10px;
+      border: 1px solid #fcd34d;
+      border-radius: 999px;
+      background: white;
+      font-size: 12px;
+      font-weight: bold;
+      color: #92400e;
+      cursor: pointer;
+    }
+    .conc-topic-chip:hover,
+    .conc-topic-chip.active {
+      background: #fef3c7;
+      border-color: #d97706;
+      color: #78350f;
+    }
+    .conc-topic-strongs {
+      font-size: 10.5px;
+      font-weight: normal;
+      color: #b45309;
+      background: #fffbeb;
+      padding: 0 5px;
+      border-radius: 4px;
+    }
+    .concordance-layout {
+      display: grid;
+      grid-template-columns: 290px minmax(0, 1fr);
+      min-height: 560px;
+    }
+    @media (max-width: 900px) {
+      .concordance-layout {
+        grid-template-columns: 1fr;
+      }
+    }
+    .concordance-sidebar {
+      border-right: 1px solid var(--border);
+      background: #f8fafc;
+      display: flex;
+      flex-direction: column;
+      max-height: 75vh;
+    }
+    .concordance-sidebar-head {
+      padding: 10px 12px;
+      font-size: 12px;
+      font-weight: bold;
+      color: var(--gray);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      border-bottom: 1px solid var(--border);
+      background: #f1f5f9;
+    }
+    .concordance-word-list {
+      overflow-y: auto;
+      flex: 1;
+      padding: 6px;
+    }
+    .conc-word-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      width: 100%;
+      padding: 6px 10px;
+      margin-bottom: 3px;
+      border: 1px solid transparent;
+      border-radius: 6px;
+      background: transparent;
+      text-align: left;
+      font-size: 13px;
+      cursor: pointer;
+    }
+    .conc-word-item:hover {
+      background: #e2e8f0;
+    }
+    .conc-word-item.active {
+      background: var(--blue);
+      color: white;
+      font-weight: bold;
+    }
+    .conc-word-meta {
+      font-size: 11px;
+      opacity: 0.85;
+    }
+    .concordance-main {
+      display: flex;
+      flex-direction: column;
+      max-height: 75vh;
+      overflow-y: auto;
+    }
+    .concordance-word-banner {
+      padding: 14px 18px;
+      background: #f8fafc;
+      border-bottom: 1px solid var(--border);
+    }
+    .conc-banner-title {
+      font-size: 1.35rem;
+      font-weight: bold;
+      color: #1e293b;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+    .conc-lexicon-card {
+      margin-top: 8px;
+      padding: 10px 12px;
+      background: #fffbeb;
+      border: 1px solid #fde68a;
+      border-left: 4px solid #d97706;
+      border-radius: 6px;
+      font-size: 13px;
+      color: #78350f;
+    }
+    .conc-stats-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 10px;
+      font-size: 12.5px;
+      color: #334155;
+    }
+    .conc-stat-pill {
+      padding: 4px 10px;
+      background: white;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+    }
+    .conc-book-dist {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      margin-top: 10px;
+    }
+    .conc-book-chip {
+      padding: 3px 8px;
+      font-size: 11.5px;
+      border: 1px solid #cbd5e1;
+      border-radius: 999px;
+      background: white;
+      cursor: pointer;
+    }
+    .conc-book-chip:hover,
+    .conc-book-chip.active {
+      background: var(--blue);
+      border-color: var(--blue);
+      color: white;
+      font-weight: bold;
+    }
+    .concordance-results-list {
+      padding: 12px 18px;
+    }
+    .conc-verse-row {
+      padding: 10px 12px;
+      margin-bottom: 8px;
+      border: 1px solid var(--border);
+      border-left: 4px solid #94a3b8;
+      border-radius: 6px;
+      background: white;
+    }
+    .conc-verse-row.is-prophetic {
+      border-left-color: var(--blue);
+      background: #f8fafc;
+    }
+    .conc-verse-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 4px;
+    }
+    .conc-verse-ref {
+      font-weight: bold;
+      color: var(--blue);
+      cursor: pointer;
+      font-size: 13.5px;
+    }
+    .conc-verse-ref:hover {
+      text-decoration: underline;
+    }
+    .conc-verse-text {
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 15px;
+      line-height: 1.6;
+      color: #1e293b;
+    }
+    .conc-verse-text mark {
+      background: #fef08a;
+      color: #713f12;
+      font-weight: bold;
+      padding: 0 3px;
+      border-radius: 3px;
+    }
+    input,
+    select,
+    button {
+      min-height: 42px;
+      padding: 8px 11px;
+      border: 1px solid #94a3b8;
+      border-radius: 5px;
+      background: white;
+      color: var(--text);
+      font-size: .95rem;
+    }
+    button {
+      cursor: pointer;
+      font-weight: bold;
+    }
+    button:hover {
+      background: #e2e8f0;
+    }
+    .primary-button {
+      background: var(--blue);
+      color: white;
+      border-color: var(--blue);
+    }
+    .primary-button:hover {
+      background: #1e40af;
+    }
+    .checkbox-control {
+      display: flex;
+      gap: 7px;
+      align-items: center;
+      white-space: nowrap;
+    }
+    .checkbox-control input {
+      min-height: auto;
+    }
+    .table-container {
+      max-height: 75vh;
+      overflow: auto;
+      background: white;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+    }
+    table {
+      width: 100%;
+      min-width: 1400px;
+      border-collapse: collapse;
+    }
+    th,
+    td {
+      padding: 11px;
+      text-align: left;
+      vertical-align: top;
+      border-bottom: 1px solid #e2e8f0;
+    }
+    th {
+      position: sticky;
+      top: 0;
+      z-index: 2;
+      color: white;
+      background: #1e3a8a;
+    }
+    th button {
+      width: 100%;
+      min-height: auto;
+      padding: 0;
+      border: 0;
+      color: inherit;
+      background: transparent;
+      text-align: left;
+    }
+    th button:hover {
+      color: #fde68a;
+      background: transparent;
+    }
+    tbody tr:hover {
+      background: #f8fafc;
+    }
+    tr.no-prophecy {
+      color: #64748b;
+      background: #f8fafc;
+    }
+    .chapter {
+      font-weight: bold;
+      color: #1e3a8a;
+    }
+    .passage {
+      white-space: nowrap;
+      font-weight: bold;
+    }
+    .badge {
+      display: inline-block;
+      padding: 4px 8px;
+      border-radius: 999px;
+      font-size: .78rem;
+      font-weight: bold;
+      white-space: nowrap;
+    }
+    .fulfilled {
+      color: var(--green);
+      background: var(--green-light);
+    }
+    .ongoing {
+      color: #075985;
+      background: #e0f2fe;
+    }
+    .partial {
+      color: var(--amber);
+      background: var(--amber-light);
+    }
+    .conditional {
+      color: var(--purple);
+      background: var(--purple-light);
+    }
+    .disputed {
+      color: var(--red);
+      background: var(--red-light);
+    }
+    .restatement,
+    .introductory,
+    .none {
+      color: var(--gray);
+      background: var(--gray-light);
+    }
+    .empty {
+      padding: 35px;
+      text-align: center;
+      color: #64748b;
+    }
+    .footnotes {
+      margin-top: 20px;
+      padding: 16px;
+      background: white;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+    }
+    .footnotes li {
+      margin-bottom: 8px;
+    }
+    @media (max-width: 1050px) {
+      .controls {
+        grid-template-columns: 1fr 1fr;
+      }
+      .summary {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+    @media (max-width: 600px) {
+      .controls,
+      .summary {
+        grid-template-columns: 1fr;
+      }
+    }
+    @media print {
+      body {
+        background: white;
+        font-size: 10pt;
+      }
+      .controls,
+      .summary,
+      .notice,
+      .print-hidden {
+        display: none !important;
+      }
+      .container {
+        width: 100%;
+        margin: 0;
+      }
+      .table-container {
+        max-height: none;
+        overflow: visible;
+        border: 0;
+      }
+      table {
+        min-width: 0;
+      }
+      th {
+        position: static;
+        color: black;
+        background: #ddd;
+      }
+    }
+    /* ---------------------------------------------------------
+       Scripture panel — read the KJV text behind any row
+       --------------------------------------------------------- */
+    .verse-panel {
+      position: sticky;
+      top: calc(var(--viewbar-h) + 16px);
+      z-index: 20;
+      margin: 16px 0;
+      background: #fff;
+      border: 1px solid var(--border);
+      border-left: 5px solid var(--blue);
+      border-radius: 6px;
+      box-shadow: 0 6px 18px rgba(15, 23, 42, 0.08);
+    }
+    .verse-panel-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 10px 14px;
+      background: #eff6ff;
+      border-bottom: 1px solid var(--border);
+      border-radius: 5px 5px 0 0;
+    }
+    .verse-panel-meta {
+      display: block;
+      margin-top: 2px;
+      color: var(--gray);
+      font-size: 13px;
+    }
+    .verse-close {
+      border: 0;
+      background: transparent;
+      font-size: 20px;
+      line-height: 1;
+      padding: 2px 7px;
+      border-radius: 4px;
+      cursor: pointer;
+      color: var(--gray);
+    }
+    .verse-close:hover {
+      background: var(--blue-light);
+      color: var(--text);
+    }
+    .verse-panel-body {
+      padding: 4px 16px 12px;
+      max-height: 46vh;
+      overflow-y: auto;
+    }
+    .verse-chapter-head {
+      margin: 14px 0 4px;
+      padding-bottom: 2px;
+      font-size: 12px;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--gray);
+      border-bottom: 1px dashed var(--border);
+    }
+    .verse-line {
+      margin: 10px 0;
+      padding-bottom: 6px;
+      border-bottom: 1px solid #f1f5f9;
+    }
+    .verse-line:last-child {
+      border-bottom: 0;
+      padding-bottom: 0;
+    }
+    .verse-text {
+      margin: 0;
+    }
+    .verse-num {
+      margin-right: 6px;
+      font-size: 12px;
+      font-weight: bold;
+      color: var(--blue);
+      vertical-align: 1px;
+    }
+    .verse-xrefs {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 5px;
+      margin: 5px 0 2px 18px;
+    }
+    .verse-xrefs-label {
+      font-size: 11.5px;
+      font-weight: bold;
+      color: var(--gray);
+      margin-right: 2px;
+    }
+    .verse-ref-chip {
+      font-size: 11.5px;
+      padding: 2px 8px;
+      min-height: 0;
+    }
+    .verse-panel-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .verse-back {
+      min-height: 28px;
+      padding: 3px 10px;
+      font-size: 12px;
+      border: 1px solid #bfdbfe;
+      border-radius: 999px;
+      background: #fff;
+      color: var(--blue);
+      cursor: pointer;
+    }
+    .verse-back:hover {
+      background: var(--blue-light);
+    }
+    .row-xrefs {
+      margin-top: 6px;
+      padding-top: 5px;
+      border-top: 1px dashed #e2e8f0;
+      font-size: 12.5px;
+      color: var(--gray);
+      line-height: 1.4;
+    }
+    .row-xrefs-label {
+      font-weight: bold;
+      color: #334155;
+    }
+    .row-xrefs-details {
+      margin-top: 6px;
+      padding-top: 4px;
+      border-top: 1px dashed #e2e8f0;
+      font-size: 12.5px;
+      color: var(--gray);
+    }
+    .row-xrefs-summary {
+      cursor: pointer;
+      font-weight: bold;
+      color: var(--blue);
+      user-select: none;
+    }
+    .row-xrefs-details[open] .row-xrefs {
+      border-top: 0;
+      margin-top: 4px;
+      padding-top: 0;
+    }
+    .verse-also {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      padding: 0 16px 14px;
+    }
+    .verse-also-label {
+      font-size: 12px;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--gray);
+    }
+    .ref-chip {
+      font: inherit;
+      font-size: 12.5px;
+      padding: 3px 9px;
+      border: 1px solid #bfdbfe;
+      border-radius: 999px;
+      background: #eff6ff;
+      color: var(--blue);
+      cursor: pointer;
+    }
+    .ref-chip:hover {
+      background: var(--blue-light);
+    }
+    .verse-note {
+      margin: 8px 0;
+      font-size: 13px;
+      color: var(--gray);
+    }
+    /* row affordance, drawn by the browser so no element is added per row */
+    td.book::before {
+      content: "▸";
+      display: inline-block;
+      width: 0.9em;
+      margin-right: 2px;
+      font-size: 10px;
+      color: var(--border);
+    }
+    tbody tr:hover td.book::before,
+    tbody tr.selected-row td.book::before {
+      color: var(--blue);
+    }
+    td.book {
+      white-space: nowrap;
+    }
+    tbody tr:focus {
+      outline: 2px solid var(--blue);
+      outline-offset: -2px;
+    }
+    tbody tr {
+      cursor: pointer;
+    }
+    tbody tr:hover td {
+      background: #f8fafc;
+    }
+    tbody tr.selected-row td {
+      background: #eff6ff;
+    }
+    @media print {
+      .verse-panel {
+        position: static;
+        box-shadow: none;
+        break-inside: avoid;
+      }
+    }
+    /* ---------------------------------------------------------
+       Pager
+       --------------------------------------------------------- */
+    .pager {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      margin: 12px 0 4px;
+      padding: 10px 12px;
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+    }
+    .pager button[disabled] {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+    .pager button[disabled]:hover {
+      background: white;
+    }
+    .pager-status {
+      margin-left: auto;
+      color: var(--gray);
+      font-size: 13px;
+      white-space: nowrap;
+    }
+    .pager-size {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-left: auto;
+      color: var(--gray);
+      font-size: 13px;
+    }
+    .pager-status + .pager-size {
+      margin-left: 0;
+    }
+    .pager-size select {
+      min-height: 34px;
+      padding: 4px 8px;
+      border: 1px solid var(--border);
+      border-radius: 5px;
+      background: white;
+      color: var(--text);
+      font-size: 13px;
+    }
+    /*
+     * Phones: turn each row into a card so the seven columns do not
+     * require horizontal scrolling through long commentary.
+     */
+    @media screen and (max-width: 760px) {
+      .table-container {
+        max-height: none;
+        overflow: visible;
+        border: 0;
+        background: transparent;
+      }
+      table {
+        min-width: 0;
+      }
+      thead {
+        display: none;
+      }
+      table,
+      tbody,
+      tbody tr,
+      tbody td {
+        display: block;
+        width: 100%;
+      }
+      tbody tr {
+        margin-bottom: 10px;
+        padding: 10px 12px;
+        background: #fff;
+        border: 1px solid var(--border);
+        border-radius: 8px;
+      }
+      tbody tr.no-prophecy {
+        background: #f8fafc;
+      }
+      tbody td {
+        padding: 5px 0;
+        border: 0;
+        display: grid;
+        grid-template-columns: 7.5rem 1fr;
+        gap: 10px;
+      }
+      tbody td::before {
+        content: attr(data-label);
+        color: var(--gray);
+        font-size: 11px;
+        font-weight: bold;
+        letter-spacing: 0.04em;
+        text-transform: uppercase;
+        padding-top: 2px;
+      }
+      tbody td.book {
+        display: block;
+        font-size: 1.05rem;
+        font-weight: bold;
+        color: #1e3a8a;
+        border-bottom: 1px solid #e2e8f0;
+        padding-bottom: 6px;
+        margin-bottom: 4px;
+      }
+      tbody td.book::before {
+        content: none;
+      }
+      td.book::before {
+        content: none;
+      }
+      .passage {
+        white-space: normal;
+      }
+    }
+    @media print {
+      .pager {
+        display: none !important;
+      }
+    }
+
+    /* ---------------------------------------------------------
+       Desktop & Mobile UI/UX Polish + Dark Mode Theme
+       --------------------------------------------------------- */
+    html {
+      scroll-behavior: smooth;
+      -webkit-text-size-adjust: 100%;
+    }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Arial, sans-serif;
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+    h1 {
+      font-size: clamp(1.45rem, 2.4vw, 2rem);
+      letter-spacing: -0.02em;
+    }
+
+    /* Sticky View-Mode Bar with quick actions */
+    .view-mode-bar {
+      position: sticky;
+      top: 8px;
+      z-index: 30;
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border: 1px solid #cbd5e1;
+      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.07);
+    }
+    .view-mode-actions {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      margin-left: auto;
+    }
+    .utility-pill-btn {
+      min-height: 34px;
+      padding: 5px 11px;
+      font-size: 12.5px;
+      font-weight: bold;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      background: #f8fafc;
+      color: var(--text);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      white-space: nowrap;
+      transition: all 0.15s ease;
+    }
+    .utility-pill-btn:hover {
+      border-color: var(--blue);
+      color: var(--blue);
+      background: #eff6ff;
+    }
+    .utility-pill-btn.active {
+      background: #eff6ff;
+      border-color: var(--blue);
+      color: var(--blue);
+    }
+
+    /* Hide Tracker-only filter chrome when in non-Tracker full modes */
+    body[data-active-mode="bible"] .summary,
+    body[data-active-mode="bible"] .controls,
+    body[data-active-mode="bible"] .filter-panels,
+    body[data-active-mode="bible"] .notice,
+    body[data-active-mode="concordance"] .summary,
+    body[data-active-mode="concordance"] .controls,
+    body[data-active-mode="concordance"] .filter-panels,
+    body[data-active-mode="concordance"] .notice,
+    body[data-active-mode="timeline"] .summary,
+    body[data-active-mode="timeline"] .controls,
+    body[data-active-mode="timeline"] .filter-panels,
+    body[data-active-mode="timeline"] .notice,
+    body[data-active-mode="harmony"] .summary,
+    body[data-active-mode="harmony"] .controls,
+    body[data-active-mode="harmony"] .filter-panels,
+    body[data-active-mode="harmony"] .notice,
+    body[data-active-mode="eschatology"] .summary,
+    body[data-active-mode="eschatology"] .controls,
+    body[data-active-mode="eschatology"] .filter-panels,
+    body[data-active-mode="eschatology"] .notice,
+    body[data-active-mode="studyhub"] .summary,
+    body[data-active-mode="studyhub"] .controls,
+    body[data-active-mode="studyhub"] .filter-panels,
+    body[data-active-mode="studyhub"] .notice {
+      display: none !important;
+    }
+    body[data-active-mode="bible"] #toggleFiltersBtn,
+    body[data-active-mode="concordance"] #toggleFiltersBtn,
+    body[data-active-mode="timeline"] #toggleFiltersBtn,
+    body[data-active-mode="harmony"] #toggleFiltersBtn,
+    body[data-active-mode="eschatology"] #toggleFiltersBtn,
+    body[data-active-mode="studyhub"] #toggleFiltersBtn {
+      display: none !important;
+    }
+
+    /* Timeline, Harmony & Study Hub Sections */
+    .feature-section {
+      background: white;
+      border: 2px solid var(--blue);
+      border-radius: 10px;
+      box-shadow: 0 2px 8px rgba(0,0,0,.07);
+      overflow: hidden;
+      margin-bottom: 18px;
+    }
+    .feature-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      padding: 12px 14px;
+      background: var(--blue-light);
+      border-bottom: 1px solid #bfdbfe;
+    }
+    .feature-toolbar input[type="search"],
+    .feature-toolbar select,
+    .feature-toolbar button {
+      min-height: 35px;
+      padding: 5px 10px;
+      font-size: 13px;
+    }
+    .feature-toolbar input[type="search"] {
+      flex: 1 1 220px;
+    }
+    .timeline-era-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+      gap: 10px;
+      padding: 14px;
+      background: #f8fafc;
+      border-bottom: 1px solid var(--border);
+    }
+    .timeline-era-card {
+      padding: 11px 13px;
+      background: white;
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--blue);
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+    .timeline-era-card:hover {
+      border-color: var(--blue);
+      transform: translateY(-1px);
+      box-shadow: 0 3px 8px rgba(15, 23, 42, 0.08);
+    }
+    .timeline-era-card.active {
+      background: #eff6ff;
+      border-color: var(--blue);
+      box-shadow: 0 0 0 2px #bfdbfe;
+    }
+    .timeline-era-card.era-endtimes {
+      border-left-color: #ea580c;
+    }
+    .timeline-era-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      font-weight: bold;
+      font-size: 13.5px;
+      color: #1e293b;
+    }
+    .timeline-era-anchors {
+      font-size: 11.5px;
+      font-weight: bold;
+      color: var(--blue);
+    }
+    .timeline-era-desc {
+      font-size: 12px;
+      color: var(--gray);
+      line-height: 1.4;
+    }
+    .timeline-era-counts {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      margin-top: auto;
+      padding-top: 4px;
+      font-size: 11px;
+    }
+    .timeline-body {
+      padding: 14px 18px;
+    }
+    .timeline-event-card {
+      padding: 12px 14px;
+      margin-bottom: 10px;
+      background: white;
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--blue);
+      border-radius: 8px;
+    }
+    .timeline-event-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+    html[data-theme="dark"] .feature-section,
+    html[data-theme="dark"] .timeline-era-card,
+    html[data-theme="dark"] .timeline-event-card {
+      background: #1e293b;
+      border-color: #334155;
+      color: #e2e8f0;
+    }
+    html[data-theme="dark"] .feature-toolbar,
+    html[data-theme="dark"] .timeline-era-grid {
+      background: #0f172a;
+      border-color: #334155;
+    }
+    html[data-theme="dark"] .timeline-era-head {
+      color: #f1f5f9;
+    }
+    html[data-theme="dark"] .timeline-era-card.active {
+      background: #1e3a8a;
+      border-color: #60a5fa;
+    }
+
+    /* Feature 2: Side-by-Side OT Prediction <-> NT Fulfillment Harmony */
+    .harmony-list {
+      padding: 14px 18px;
+    }
+    .harmony-card {
+      margin-bottom: 14px;
+      background: white;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      overflow: hidden;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+    }
+    .harmony-card-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 10px 14px;
+      background: #f8fafc;
+      border-bottom: 1px solid var(--border);
+      font-weight: bold;
+    }
+    .harmony-columns {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      border-bottom: 1px solid var(--border);
+    }
+    .harmony-pane {
+      padding: 12px 14px;
+    }
+    .harmony-pane + .harmony-pane {
+      border-left: 1px solid var(--border);
+    }
+    .harmony-pane-label {
+      font-size: 11px;
+      font-weight: bold;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--gray);
+      margin-bottom: 4px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+    .harmony-pane-ref {
+      font-size: 14px;
+      font-weight: bold;
+      color: var(--blue);
+      cursor: pointer;
+    }
+    .harmony-pane-ref:hover {
+      text-decoration: underline;
+    }
+    .harmony-verse-box {
+      margin-top: 6px;
+      padding: 8px 10px;
+      background: #f8fafc;
+      border-left: 3px solid var(--blue);
+      border-radius: 6px;
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 14.5px;
+      line-height: 1.6;
+    }
+    .harmony-pane-nt .harmony-verse-box {
+      border-left-color: var(--green);
+      background: #f0fdf4;
+    }
+    .harmony-card-foot {
+      padding: 10px 14px;
+      font-size: 13px;
+      color: #334155;
+      background: #ffffff;
+    }
+    @media screen and (max-width: 760px) {
+      .harmony-columns {
+        grid-template-columns: 1fr;
+      }
+      .harmony-pane + .harmony-pane {
+        border-left: 0;
+        border-top: 1px solid var(--border);
+      }
+    }
+    html[data-theme="dark"] .harmony-card,
+    html[data-theme="dark"] .harmony-card-foot {
+      background: #1e293b;
+      border-color: #334155;
+      color: #e2e8f0;
+    }
+    html[data-theme="dark"] .harmony-card-head,
+    html[data-theme="dark"] .harmony-verse-box {
+      background: #0f172a;
+      border-color: #334155;
+      color: #f1f5f9;
+    }
+    html[data-theme="dark"] .harmony-pane-nt .harmony-verse-box {
+      background: rgba(22, 101, 52, 0.22);
+      border-left-color: #4ade80;
+    }
+
+    /* 4-View Eschatology Comparison Grid */
+    .eschatology-legend-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px;
+      padding: 12px 14px;
+      background: #f8fafc;
+      border-bottom: 1px solid var(--border);
+    }
+    .eschatology-legend-card {
+      padding: 10px 12px;
+      background: white;
+      border: 1px solid var(--border);
+      border-top: 4px solid var(--blue);
+      border-radius: 8px;
+      font-size: 12.5px;
+      line-height: 1.45;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .eschatology-legend-card:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 3px 8px rgba(15, 23, 42, 0.08);
+    }
+    .eschatology-legend-card.active {
+      box-shadow: 0 0 0 2px var(--blue);
+      background: #eff6ff;
+    }
+    .eschatology-legend-card.trad-futurist { border-top-color: #ea580c; }
+    .eschatology-legend-card.trad-preterist { border-top-color: #0284c7; }
+    .eschatology-legend-card.trad-historicist { border-top-color: #7c3aed; }
+    .eschatology-legend-card.trad-idealist { border-top-color: #16a34a; }
+    .eschatology-grid-4 {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      border-bottom: 1px solid var(--border);
+    }
+    .eschatology-grid-1 {
+      display: grid;
+      grid-template-columns: 1fr;
+      border-bottom: 1px solid var(--border);
+    }
+    .eschatology-view-col {
+      padding: 12px 14px;
+      font-size: 13px;
+      line-height: 1.55;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .eschatology-view-col + .eschatology-view-col {
+      border-left: 1px solid var(--border);
+    }
+    .eschatology-view-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      font-weight: bold;
+      font-size: 12.5px;
+      padding-bottom: 5px;
+      border-bottom: 2px solid #e2e8f0;
+    }
+    .eschatology-view-col.col-futurist .eschatology-view-head { color: #c2410c; border-bottom-color: #fdba74; }
+    .eschatology-view-col.col-preterist .eschatology-view-head { color: #0369a1; border-bottom-color: #7dd3fc; }
+    .eschatology-view-col.col-historicist .eschatology-view-head { color: #6d28d9; border-bottom-color: #c4b5fd; }
+    .eschatology-view-col.col-idealist .eschatology-view-head { color: #15803d; border-bottom-color: #86efac; }
+    .eschatology-consensus-box {
+      padding: 10px 14px;
+      font-size: 13px;
+      background: #f0fdf4;
+      color: #14532d;
+      border-top: 1px solid #bbf7d0;
+    }
+    @media screen and (max-width: 1100px) {
+      .eschatology-legend-grid,
+      .eschatology-grid-4 {
+        grid-template-columns: 1fr 1fr;
+      }
+      .eschatology-view-col:nth-child(3) {
+        border-left: 0;
+      }
+      .eschatology-view-col:nth-child(3),
+      .eschatology-view-col:nth-child(4) {
+        border-top: 1px solid var(--border);
+      }
+    }
+    @media screen and (max-width: 680px) {
+      .eschatology-legend-grid,
+      .eschatology-grid-4 {
+        grid-template-columns: 1fr;
+      }
+      .eschatology-view-col + .eschatology-view-col {
+        border-left: 0;
+        border-top: 1px solid var(--border);
+      }
+    }
+    html[data-theme="dark"] .eschatology-legend-grid {
+      background: #0f172a;
+      border-color: #334155;
+    }
+    html[data-theme="dark"] .eschatology-legend-card {
+      background: #1e293b;
+      border-color: #334155;
+      color: #e2e8f0;
+    }
+    html[data-theme="dark"] .eschatology-legend-card.active {
+      background: #1e3a8a;
+      box-shadow: 0 0 0 2px #60a5fa;
+    }
+    html[data-theme="dark"] .eschatology-view-col + .eschatology-view-col {
+      border-color: #334155;
+    }
+    html[data-theme="dark"] .eschatology-view-col.col-futurist .eschatology-view-head { color: #fdba74; border-bottom-color: #9a3412; }
+    html[data-theme="dark"] .eschatology-view-col.col-preterist .eschatology-view-head { color: #7dd3fc; border-bottom-color: #075985; }
+    html[data-theme="dark"] .eschatology-view-col.col-historicist .eschatology-view-head { color: #ddd6fe; border-bottom-color: #5b21b6; }
+    html[data-theme="dark"] .eschatology-view-col.col-idealist .eschatology-view-head { color: #86efac; border-bottom-color: #166534; }
+    html[data-theme="dark"] .eschatology-consensus-box {
+      background: rgba(20, 83, 45, 0.35);
+      color: #dcfce7;
+      border-top-color: #166534;
+    }
+
+    /* Features 3, 4, 5 & 6: Study Hub, 66-Book Heatmap, Study Plans, Bookmarks, Notes & Toast */
+    .studyhub-subtabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding: 12px 14px;
+      background: var(--blue-light);
+      border-bottom: 1px solid #bfdbfe;
+    }
+    .studyhub-subtab-btn {
+      min-height: 34px;
+      padding: 6px 14px;
+      font-size: 13px;
+      font-weight: bold;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      background: white;
+      color: var(--text);
+      cursor: pointer;
+    }
+    .studyhub-subtab-btn.active {
+      background: var(--blue);
+      border-color: var(--blue);
+      color: white;
+    }
+    .studyhub-pane {
+      padding: 16px 18px;
+    }
+    .studyhub-pane[hidden] {
+      display: none !important;
+    }
+    .heatmap-row {
+      display: grid;
+      grid-template-columns: 140px minmax(0, 1fr) 160px;
+      align-items: center;
+      gap: 10px;
+      padding: 6px 8px;
+      border-bottom: 1px solid #f1f5f9;
+      cursor: pointer;
+      border-radius: 6px;
+      font-size: 13px;
+    }
+    .heatmap-row:hover {
+      background: #f8fafc;
+    }
+    .heatmap-bar-track {
+      height: 16px;
+      background: #f1f5f9;
+      border-radius: 999px;
+      overflow: hidden;
+      display: flex;
+    }
+    .heatmap-seg-fulfilled { background: #16a34a; }
+    .heatmap-seg-future { background: #ea580c; }
+    .heatmap-seg-partial { background: #d97706; }
+    .heatmap-seg-conditional { background: #9333ea; }
+    .heatmap-seg-disputed { background: #e11d48; }
+    .studyplan-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 14px;
+    }
+    .studyplan-card {
+      padding: 14px;
+      background: white;
+      border: 1px solid var(--border);
+      border-top: 4px solid var(--blue);
+      border-radius: 8px;
+    }
+    .studyplan-step {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 7px 0;
+      border-bottom: 1px dashed #e2e8f0;
+      font-size: 13px;
+    }
+    .studyplan-step:last-child {
+      border-bottom: 0;
+    }
+    .progress-track {
+      height: 12px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+      margin: 8px 0;
+    }
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #2563eb, #16a34a);
+      transition: width 0.25s ease;
+    }
+    .verse-mini-btn {
+      min-height: 22px !important;
+      padding: 1px 6px !important;
+      font-size: 11px !important;
+      border-radius: 4px !important;
+      margin-left: 5px;
+      vertical-align: middle;
+    }
+    .toast-notice {
+      position: fixed;
+      left: 50%;
+      bottom: 22px;
+      transform: translateX(-50%);
+      z-index: 60;
+      padding: 10px 18px;
+      border-radius: 999px;
+      background: #0f172a;
+      color: #ffffff;
+      font-size: 13px;
+      font-weight: bold;
+      box-shadow: 0 6px 20px rgba(0,0,0,0.28);
+    }
+    .toast-notice[hidden] {
+      display: none !important;
+    }
+    .bible-verse-item.speaking-verse {
+      outline: 2px solid #2563eb;
+      background: #dbeafe !important;
+      border-radius: 6px;
+      transition: background-color 0.2s ease;
+    }
+    html[data-theme="dark"] .bible-verse-item.speaking-verse {
+      outline-color: #60a5fa;
+      background: #1e3a8a !important;
+    }
+    @media print {
+      .view-mode-bar,
+      .bible-toolbar,
+      .bible-search-bar,
+      .bible-options-bar,
+      .bible-chapter-grid,
+      .bible-bottom-nav,
+      .concordance-toolbar,
+      .concordance-az-bar,
+      .concordance-lexicon-bar,
+      .concordance-sidebar,
+      .feature-toolbar,
+      .studyhub-subtabs,
+      .back-to-top-btn,
+      .toast-notice,
+      .verse-mini-btn {
+        display: none !important;
+      }
+      .bible-mode-section,
+      .concordance-section,
+      .feature-section {
+        border: 0 !important;
+        box-shadow: none !important;
+      }
+      .bible-reader-body,
+      .concordance-main {
+        max-height: none !important;
+        overflow: visible !important;
+      }
+    }
+    @media screen and (max-width: 640px) {
+      .heatmap-row {
+        grid-template-columns: 105px minmax(0, 1fr) 85px;
+        font-size: 12px;
+      }
+      .studyplan-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+    html[data-theme="dark"] .studyhub-subtabs {
+      background: #0f172a;
+      border-color: #334155;
+    }
+    html[data-theme="dark"] .studyhub-subtab-btn {
+      background: #1e293b;
+      border-color: #475569;
+      color: #e2e8f0;
+    }
+    html[data-theme="dark"] .studyhub-subtab-btn.active {
+      background: #2563eb;
+      border-color: #3b82f6;
+      color: #ffffff;
+    }
+    html[data-theme="dark"] .heatmap-row {
+      border-bottom-color: #334155;
+    }
+    html[data-theme="dark"] .heatmap-row:hover {
+      background: #26334d;
+    }
+    html[data-theme="dark"] .heatmap-bar-track,
+    html[data-theme="dark"] .progress-track {
+      background: #0f172a;
+    }
+    html[data-theme="dark"] .studyplan-card {
+      background: #0f172a;
+      border-color: #334155;
+    }
+    html[data-theme="dark"] .studyplan-step {
+      border-bottom-color: #334155;
+    }
+    body.filters-collapsed .controls,
+    body.filters-collapsed .filter-panels {
+      display: none !important;
+    }
+
+    /* Desktop table column proportions & readability */
+    @media screen and (min-width: 761px) {
+      #prophecyTable th:nth-child(1),
+      #prophecyTable td:nth-child(1) { width: 118px; }
+      #prophecyTable th:nth-child(2),
+      #prophecyTable td:nth-child(2) { width: 64px; text-align: center; }
+      #prophecyTable th:nth-child(3),
+      #prophecyTable td:nth-child(3) { width: 108px; }
+      #prophecyTable th:nth-child(4),
+      #prophecyTable td:nth-child(4) { width: 25%; line-height: 1.5; }
+      #prophecyTable th:nth-child(5),
+      #prophecyTable td:nth-child(5) { width: 122px; }
+      #prophecyTable th:nth-child(6),
+      #prophecyTable td:nth-child(6) { width: 14%; }
+      #prophecyTable th:nth-child(7),
+      #prophecyTable td:nth-child(7) { width: 34%; line-height: 1.5; }
+      .verse-panel {
+        top: calc(var(--viewbar-h) + 8px);
+      }
+    }
+
+    /* Bottom chapter navigation bar inside Bible Mode */
+    .bible-bottom-nav {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-top: 18px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+    }
+    .bible-bottom-nav button {
+      min-height: 36px;
+      padding: 6px 14px;
+      font-size: 13px;
+      border-radius: 999px;
+    }
+
+    /* Floating Back-to-Top Button */
+    .back-to-top-btn {
+      position: fixed;
+      right: 18px;
+      bottom: 18px;
+      z-index: 40;
+      min-height: 40px;
+      padding: 8px 14px;
+      border-radius: 999px;
+      border: 1px solid var(--blue);
+      background: var(--blue);
+      color: #ffffff;
+      font-size: 13px;
+      font-weight: bold;
+      box-shadow: 0 4px 14px rgba(29, 78, 216, 0.35);
+      cursor: pointer;
+      transition: transform 0.15s ease, opacity 0.15s ease;
+    }
+    .back-to-top-btn:hover {
+      background: #1e40af;
+      transform: translateY(-2px);
+    }
+    .back-to-top-btn[hidden] {
+      display: none !important;
+    }
+
+    /* Tablet & Mobile Responsive Optimizations */
+    @media screen and (max-width: 900px) {
+      .container {
+        width: 96%;
+        margin: 14px auto 50px;
+      }
+      .view-mode-hint {
+        display: none;
+      }
+      .summary {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 8px;
+      }
+      .summary-card {
+        padding: 9px 10px;
+      }
+      .summary-card strong {
+        font-size: 1.2rem;
+      }
+      .concordance-sidebar {
+        max-height: 220px;
+        border-right: 0;
+        border-bottom: 1px solid var(--border);
+      }
+      .concordance-main,
+      .bible-reader-body {
+        max-height: none;
+        overflow-y: visible;
+      }
+    }
+
+    @media screen and (max-width: 640px) {
+      .view-mode-bar {
+        top: 4px;
+        padding: 8px;
+        gap: 8px;
+      }
+      .view-mode-tabs {
+        display: flex;
+        flex-wrap: nowrap;
+        width: 100%;
+        gap: 6px;
+        overflow-x: auto;
+        scrollbar-width: none;
+        -webkit-overflow-scrolling: touch;
+        scroll-snap-type: x proximity;
+        padding-bottom: 2px;
+      }
+      .view-mode-tabs::-webkit-scrollbar {
+        display: none;
+      }
+      .view-mode-btn {
+        flex: 0 0 auto;
+        scroll-snap-align: start;
+        min-height: 36px;
+        padding: 6px 10px;
+        font-size: 12px;
+        text-align: center;
+        justify-content: center;
+        white-space: nowrap;
+      }
+      .view-mode-actions {
+        width: 100%;
+        justify-content: space-between;
+      }
+      .utility-pill-btn {
+        flex: 1;
+        justify-content: center;
+      }
+      .summary {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 6px;
+        margin: 12px 0;
+      }
+      .controls {
+        padding: 10px;
+        gap: 8px;
+      }
+      .filter-panels {
+        padding: 10px;
+      }
+      .preset-buttons {
+        margin-left: 0;
+        width: 100%;
+      }
+      .preset-btn {
+        flex: 1;
+        text-align: center;
+      }
+      .option-chip {
+        white-space: normal;
+        font-size: 12px;
+        padding: 5px 8px;
+      }
+      .verse-panel {
+        top: 4px;
+        z-index: 35;
+        max-height: 82vh;
+        display: flex;
+        flex-direction: column;
+      }
+      .verse-panel-head {
+        flex-wrap: wrap;
+        gap: 8px;
+      }
+      .verse-panel-actions {
+        width: 100%;
+        justify-content: flex-end;
+      }
+      .verse-panel-body {
+        max-height: 50vh;
+        padding: 6px 12px 10px;
+      }
+      .verse-xrefs {
+        margin-left: 0;
+      }
+      tbody td {
+        grid-template-columns: 5.8rem 1fr;
+        gap: 8px;
+      }
+      .bible-toolbar {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 6px;
+        padding: 10px;
+      }
+      .bible-toolbar #bibleSectionSelect {
+        grid-column: 1 / -1;
+      }
+      .bible-reader-body {
+        padding: 12px;
+      }
+      .bible-inline-prophecy-card {
+        margin-left: 4px;
+        padding: 8px 10px;
+      }
+      .concordance-toolbar {
+        padding: 10px;
+        gap: 6px;
+      }
+      .concordance-toolbar input[type="search"] {
+        flex: 1 1 100%;
+      }
+      .concordance-word-banner,
+      .concordance-results-list {
+        padding: 10px 12px;
+      }
+      .pager {
+        justify-content: center;
+      }
+      .pager-status,
+      .pager-size {
+        width: 100%;
+        justify-content: center;
+        text-align: center;
+        margin-left: 0;
+      }
+    }
+
+    /* Dark Mode Theme */
+    html[data-theme="dark"] {
+      --background: #0f172a;
+      --text: #e2e8f0;
+      --border: #334155;
+      --gray: #94a3b8;
+      --gray-light: #1e293b;
+      --blue: #60a5fa;
+      --blue-light: #1e3a8a;
+      --green: #4ade80;
+      --green-light: #064e3b;
+      --amber: #fbbf24;
+      --amber-light: #451a03;
+      --purple: #c084fc;
+      --purple-light: #3b0764;
+      --red: #fb7185;
+      --red-light: #4c0519;
+    }
+    html[data-theme="dark"] body {
+      background: #0f172a;
+      color: #e2e8f0;
+    }
+    html[data-theme="dark"] .subtitle {
+      color: #94a3b8;
+    }
+    html[data-theme="dark"] .notice,
+    html[data-theme="dark"] .verse-panel-head,
+    html[data-theme="dark"] .bible-toolbar,
+    html[data-theme="dark"] .concordance-toolbar {
+      background: #1e293b;
+      border-color: #334155;
+      color: #e2e8f0;
+    }
+    html[data-theme="dark"] .view-mode-bar,
+    html[data-theme="dark"] .summary-card,
+    html[data-theme="dark"] .controls,
+    html[data-theme="dark"] .filter-panels,
+    html[data-theme="dark"] .table-container,
+    html[data-theme="dark"] .pager,
+    html[data-theme="dark"] .footnotes,
+    html[data-theme="dark"] .verse-panel,
+    html[data-theme="dark"] .bible-mode-section,
+    html[data-theme="dark"] .concordance-section,
+    html[data-theme="dark"] .conc-verse-row,
+    html[data-theme="dark"] .bible-inline-prophecy-card,
+    html[data-theme="dark"] .bible-options-bar {
+      background: #1e293b;
+      border-color: #334155;
+      color: #e2e8f0;
+    }
+    html[data-theme="dark"] input,
+    html[data-theme="dark"] select,
+    html[data-theme="dark"] button,
+    html[data-theme="dark"] .category-pill,
+    html[data-theme="dark"] .option-chip,
+    html[data-theme="dark"] .preset-btn,
+    html[data-theme="dark"] .view-mode-btn,
+    html[data-theme="dark"] .utility-pill-btn,
+    html[data-theme="dark"] .bible-ch-pill,
+    html[data-theme="dark"] .conc-az-btn,
+    html[data-theme="dark"] .conc-book-chip,
+    html[data-theme="dark"] .conc-stat-pill {
+      background: #0f172a;
+      border-color: #475569;
+      color: #e2e8f0;
+    }
+    html[data-theme="dark"] .view-mode-btn.active,
+    html[data-theme="dark"] .bible-ch-pill.active,
+    html[data-theme="dark"] .conc-az-btn.active,
+    html[data-theme="dark"] .conc-book-chip.active,
+    html[data-theme="dark"] .conc-word-item.active,
+    html[data-theme="dark"] .primary-button {
+      background: #2563eb;
+      border-color: #3b82f6;
+      color: #ffffff;
+    }
+    html[data-theme="dark"] .option-chip:has(input:checked),
+    html[data-theme="dark"] .summary-card.active-card {
+      background: #1e3a8a;
+      border-color: #60a5fa;
+      color: #eff6ff;
+    }
+    html[data-theme="dark"] .bible-search-bar,
+    html[data-theme="dark"] .bible-chapter-grid,
+    html[data-theme="dark"] .bible-chapter-banner,
+    html[data-theme="dark"] .concordance-az-bar,
+    html[data-theme="dark"] .concordance-sidebar,
+    html[data-theme="dark"] .concordance-sidebar-head,
+    html[data-theme="dark"] .concordance-word-banner,
+    html[data-theme="dark"] tr.no-prophecy {
+      background: #0f172a;
+      border-color: #334155;
+      color: #cbd5e1;
+    }
+    html[data-theme="dark"] tbody tr:hover td,
+    html[data-theme="dark"] .bible-verse-item:hover {
+      background: #26334d;
+    }
+    html[data-theme="dark"] tbody tr.selected-row td {
+      background: #1e3a8a;
+    }
+    html[data-theme="dark"] th,
+    html[data-theme="dark"] td {
+      border-bottom-color: #334155;
+    }
+    html[data-theme="dark"] .chapter,
+    html[data-theme="dark"] .bible-chapter-title,
+    html[data-theme="dark"] .conc-banner-title,
+    html[data-theme="dark"] .conc-verse-text {
+      color: #f1f5f9;
+    }
+    html[data-theme="dark"] .bible-verse-item.prophetic-verse {
+      background: rgba(234, 179, 8, 0.12);
+    }
+    html[data-theme="dark"] .bible-verse-item.prophetic-Fulfilled {
+      background: rgba(34, 197, 94, 0.12);
+    }
+    html[data-theme="dark"] .bible-verse-item.prophetic-Future {
+      background: rgba(249, 115, 22, 0.14);
+    }
+    html[data-theme="dark"] .bible-verse-item.prophetic-Disputed {
+      background: rgba(244, 63, 94, 0.14);
+    }
+    html[data-theme="dark"] .bible-verse-item.prophetic-Conditional {
+      background: rgba(168, 85, 247, 0.14);
+    }
+    html[data-theme="dark"] .ref-chip {
+      background: #1e3a8a;
+      border-color: #3b82f6;
+      color: #bfdbfe;
+    }
+    html[data-theme="dark"] .conc-chip {
+      background: #431407;
+      border-color: #9a3412;
+      color: #fdba74;
+    }
+    html[data-theme="dark"] .table-conc-word {
+      color: #fdba74;
+    }
+    html[data-theme="dark"] .table-xref-link {
+      color: #93c5fd;
+    }
+    html[data-theme="dark"] .table-xref-link:hover {
+      color: #dbeafe;
+      background: rgba(96, 165, 250, 0.16);
+    }
+    html[data-theme="dark"] .row-xrefs-label {
+      color: #cbd5e1;
+    }
+    html[data-theme="dark"] .row-concs-label,
+    html[data-theme="dark"] .row-concs-summary {
+      color: #fdba74;
+    }
+    html[data-theme="dark"] .concordance-lexicon-bar,
+    html[data-theme="dark"] .conc-lexicon-card,
+    html[data-theme="dark"] .bible-search-results {
+      background: #272011;
+      border-color: #854d0e;
+      color: #fde68a;
+    }
+    html[data-theme="dark"] .conc-topic-chip {
+      background: #1e293b;
+      border-color: #b45309;
+      color: #fcd34d;
+    }
+    html[data-theme="dark"] .conc-topic-strongs {
+      background: #0f172a;
+      color: #fbbf24;
+    }
+    @media screen and (max-width: 760px) {
+      html[data-theme="dark"] tbody tr {
+        background: #1e293b;
+        border-color: #334155;
+      }
+      html[data-theme="dark"] tbody td.book {
+        color: #93c5fd;
+        border-bottom-color: #334155;
+      }
+    }
+
+    /* ------------------------------------------------------------------
+     * Site footer — About & methodology (outside <main> so it reads as
+     * a contentinfo landmark; hidden in print like other chrome).
+     * ------------------------------------------------------------------ */
+    .site-footer {
+      width: min(1600px, 96%);
+      margin: 28px auto 40px;
+      padding: 18px 22px;
+      background: #fff;
+      border: 1px solid #dbe4f0;
+      border-radius: 10px;
+      color: #475569;
+      font-size: 14px;
+      line-height: 1.6;
+    }
+    .site-footer-inner p { margin: 0 0 10px; }
+    .site-footer-inner p:last-child { margin-bottom: 0; }
+    .site-footer a { color: #1d4ed8; font-weight: 600; }
+    .site-footer code {
+      font-size: 13px;
+      background: #f1f5f9;
+      padding: 1px 5px;
+      border-radius: 4px;
+    }
+    .site-footer-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      color: #64748b;
+      font-size: 13px;
+    }
+    html[data-theme="dark"] .site-footer {
+      background: #172033;
+      border-color: #2a3a55;
+      color: #a8b6cf;
+    }
+    html[data-theme="dark"] .site-footer a { color: #93c5fd; }
+    html[data-theme="dark"] .site-footer code {
+      background: #0f172a;
+      color: #cbd5e1;
+    }
+    html[data-theme="dark"] .site-footer-meta { color: #8296b3; }
+    @media screen and (max-width: 760px) {
+      .site-footer {
+        width: 100%;
+        border-radius: 0;
+        border-left: 0;
+        border-right: 0;
+        margin-bottom: 0;
+      }
+    }
+
+    /* ---------------------------------------------------------
+       Active-filter chips + empty-state CTA + method <details>
+       --------------------------------------------------------- */
+    .active-filters {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      margin: -4px 0 14px;
+      padding: 10px 12px;
+      background: #f8fafc;
+      border: 1px dashed var(--border);
+      border-radius: 8px;
+    }
+    .active-filters[hidden] {
+      display: none;
+    }
+    .active-filters-label {
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: .04em;
+      color: var(--gray);
+    }
+    .filter-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      min-height: 32px;
+      padding: 4px 11px;
+      border: 1px solid #bfdbfe;
+      border-radius: 999px;
+      background: #eff6ff;
+      color: #1e40af;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .filter-chip:hover {
+      background: #dbeafe;
+      border-color: var(--blue);
+    }
+    .filter-chip .chip-x {
+      font-size: 13px;
+      opacity: .7;
+    }
+    .filter-chip-clear-all {
+      background: #fff;
+      color: var(--gray);
+      border-color: var(--border);
+    }
+    .filter-chip-clear-all:hover {
+      background: var(--gray-light);
+      border-color: var(--gray);
+    }
+    .empty .empty-icon {
+      display: block;
+      font-size: 30px;
+      margin-bottom: 8px;
+    }
+    .empty .primary-button {
+      margin-top: 14px;
+    }
+    .method-details summary {
+      cursor: pointer;
+      list-style-position: outside;
+    }
+    .method-details summary::marker {
+      color: var(--blue);
+    }
+    .method-details summary:hover {
+      color: var(--blue);
+    }
+    .method-details[open] summary {
+      margin-bottom: 8px;
+    }
+    .method-details-body {
+      line-height: 1.55;
+    }
+    html[data-theme="dark"] .active-filters {
+      background: #0f172a;
+      border-color: #334155;
+    }
+    html[data-theme="dark"] .filter-chip {
+      background: #1e3a5f;
+      border-color: #334155;
+      color: #bfdbfe;
+    }
+    html[data-theme="dark"] .filter-chip:hover {
+      background: #1d4ed8;
+      border-color: #60a5fa;
+    }
+    html[data-theme="dark"] .filter-chip-clear-all {
+      background: #1e293b;
+      color: #94a3b8;
+    }
+    html[data-theme="dark"] .method-details summary:hover {
+      color: #93c5fd;
+    }
+    /* The chips are Tracker chrome — hide them with the rest in the
+       full-page non-Tracker modes. */
+    body[data-active-mode="bible"] .active-filters,
+    body[data-active-mode="concordance"] .active-filters,
+    body[data-active-mode="timeline"] .active-filters,
+    body[data-active-mode="harmony"] .active-filters,
+    body[data-active-mode="eschatology"] .active-filters,
+    body[data-active-mode="studyhub"] .active-filters {
+      display: none !important;
+    }
+
+    /* ============================================================
+       Feature set: daily prophecy, streak, saved views, row
+       bookmarks, command palette, threads, parallel passages,
+       quiz, statistics dashboard.
+       ============================================================ */
+
+    /* --- Prophecy of the Day card (top of Tracker) --- */
+    .daily-prophecy {
+      margin: 0 0 12px;
+      padding: 10px 14px;
+      border: 1px solid #fcd34d;
+      border-left: 4px solid #f59e0b;
+      border-radius: 8px;
+      background: #fffbeb;
+    }
+    .daily-prophecy-head {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 6px;
+    }
+    .daily-prophecy-date {
+      color: #92400e;
+      font-size: .85rem;
+    }
+    .daily-prophecy-head .verse-close {
+      margin-left: auto;
+      min-height: 26px;
+      width: 26px;
+      padding: 0;
+      font-size: 1rem;
+      line-height: 1;
+    }
+    .daily-prophecy-body p {
+      margin: 4px 0;
+      line-height: 1.5;
+    }
+    .daily-prophecy-ref {
+      font-weight: bold;
+      color: #92400e;
+      background: none;
+      border: none;
+      padding: 0;
+      min-height: 0;
+      cursor: pointer;
+      text-align: left;
+      text-decoration: underline;
+    }
+    .daily-prophecy-ref:hover {
+      background: none;
+      color: #b45309;
+    }
+    .daily-prophecy-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 8px;
+    }
+    .daily-prophecy-actions button {
+      min-height: 30px;
+      padding: 4px 10px;
+      font-size: .85rem;
+    }
+    html[data-theme="dark"] .daily-prophecy {
+      background: #291e04;
+      border-color: #92600e;
+    }
+    html[data-theme="dark"] .daily-prophecy-date,
+    html[data-theme="dark"] .daily-prophecy-ref {
+      color: #fcd34d;
+    }
+    html[data-theme="dark"] .daily-prophecy-ref:hover {
+      color: #fde68a;
+    }
+
+    /* --- Reading-streak pill (utility bar) --- */
+    .streak-pill {
+      cursor: default;
+      background: #fff7ed;
+      border-color: #fdba74;
+      color: #c2410c;
+    }
+    html[data-theme="dark"] .streak-pill {
+      background: #291e04;
+      border-color: #92600e;
+      color: #fdba74;
+    }
+
+    /* --- Saved filter views row --- */
+    #savedViewsRow {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    #presetNameInput {
+      min-height: 30px;
+      padding: 4px 8px;
+      border: 1px solid var(--border);
+      border-radius: 5px;
+      font-size: .88rem;
+      max-width: 180px;
+    }
+    #savedViewsSelect {
+      min-height: 30px;
+      padding: 4px 6px;
+      font-size: .88rem;
+      max-width: 200px;
+    }
+    #presetSaveBtn, #presetLoadBtn, #presetDeleteBtn {
+      min-height: 30px !important;
+      padding: 4px 10px !important;
+      font-size: .85rem !important;
+    }
+    #presetDeleteBtn:disabled, #presetLoadBtn:disabled {
+      opacity: .5;
+      cursor: not-allowed;
+    }
+
+    /* --- Row bookmark stars & note buttons --- */
+    .row-star {
+      min-height: 0 !important;
+      width: 24px;
+      padding: 0 !important;
+      margin-right: 6px;
+      border: none;
+      background: none;
+      font-size: 1rem;
+      line-height: 1;
+      cursor: pointer;
+      color: #94a3b8;
+      vertical-align: middle;
+    }
+    .row-star:hover {
+      background: none !important;
+      color: #f59e0b;
+    }
+    .row-star.on {
+      color: #f59e0b;
+    }
+    .row-note-btn {
+      min-height: 0 !important;
+      width: 22px;
+      padding: 0 !important;
+      margin-left: 4px;
+      border: none;
+      background: none;
+      font-size: .9rem;
+      line-height: 1;
+      cursor: pointer;
+      color: #64748b;
+      vertical-align: middle;
+    }
+    .row-note-btn:hover {
+      background: none !important;
+      color: var(--blue);
+    }
+    tr.row-flash > td {
+      animation: rowFlash 2.2s ease;
+    }
+    @keyframes rowFlash {
+      0%, 55% { background: #fef08a; }
+      100% { background: transparent; }
+    }
+    html[data-theme="dark"] tr.row-flash > td {
+      animation: rowFlashDark 2.2s ease;
+    }
+    @keyframes rowFlashDark {
+      0%, 55% { background: #4d3c00; }
+      100% { background: transparent; }
+    }
+
+    /* --- Row note dialog --- */
+    .row-note-dialog {
+      position: fixed;
+      inset: 0;
+      z-index: 70;
+      background: rgba(15, 23, 42, .45);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .row-note-dialog[hidden] { display: none; }
+    .row-note-panel {
+      background: white;
+      border-radius: 10px;
+      padding: 16px;
+      width: min(440px, 100%);
+      box-shadow: 0 18px 50px rgba(0,0,0,.3);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .row-note-panel textarea {
+      width: 100%;
+      resize: vertical;
+      font: inherit;
+      padding: 8px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+    }
+    .row-note-actions {
+      display: flex;
+      gap: 8px;
+      justify-content: flex-end;
+    }
+    .row-note-actions button {
+      min-height: 34px;
+      padding: 6px 12px;
+      font-size: .9rem;
+    }
+    html[data-theme="dark"] .row-note-panel {
+      background: #0f172a;
+      color: var(--text);
+    }
+
+    /* --- Command palette --- */
+    .command-palette {
+      position: fixed;
+      inset: 0;
+      z-index: 80;
+      background: rgba(15, 23, 42, .5);
+      display: flex;
+      align-items: flex-start;
+      justify-content: center;
+      padding: 12vh 16px 16px;
+    }
+    .command-palette[hidden] { display: none; }
+    .command-palette-panel {
+      background: white;
+      width: min(560px, 100%);
+      border-radius: 10px;
+      box-shadow: 0 24px 60px rgba(0,0,0,.35);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+    .command-palette-panel input {
+      border: none;
+      border-bottom: 1px solid var(--border);
+      border-radius: 0;
+      padding: 14px 16px;
+      font-size: 1rem;
+      min-height: 48px;
+      outline: none;
+    }
+    .command-palette-list {
+      max-height: 46vh;
+      overflow-y: auto;
+      padding: 6px;
+    }
+    .command-palette-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 10px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: .92rem;
+      line-height: 1.3;
+    }
+    .command-palette-item .cp-group {
+      margin-left: auto;
+      font-size: .72rem;
+      text-transform: uppercase;
+      letter-spacing: .04em;
+      color: #94a3b8;
+      white-space: nowrap;
+    }
+    .command-palette-item[aria-selected="true"] {
+      background: #e0eaff;
+    }
+    .command-palette-item mark {
+      background: none;
+      color: var(--blue);
+      font-weight: bold;
+    }
+    .command-palette-hint {
+      padding: 7px 14px;
+      font-size: .75rem;
+      color: #64748b;
+      border-top: 1px solid #e2e8f0;
+      background: #f8fafc;
+    }
+    .command-palette-empty {
+      padding: 14px;
+      color: #64748b;
+      font-size: .9rem;
+    }
+    .command-palette-group {
+      padding: 9px 10px 4px;
+      font-size: .72rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: .04em;
+      color: #64748b;
+    }
+    html[data-theme="dark"] .command-palette-panel {
+      background: #0f172a;
+      color: var(--text);
+    }
+    html[data-theme="dark"] .command-palette-item[aria-selected="true"] {
+      background: #1e3a5f;
+    }
+    html[data-theme="dark"] .command-palette-hint {
+      background: #1e293b;
+      border-top-color: #334155;
+      color: #94a3b8;
+    }
+    html[data-theme="dark"] .command-palette-group {
+      color: #94a3b8;
+    }
+
+    /* --- Thematic thread panel (concordance) --- */
+    .thread-panel {
+      margin-top: 10px;
+      padding: 12px 14px;
+      border: 1px solid #c7d2fe;
+      border-left: 4px solid #6366f1;
+      border-radius: 8px;
+      background: #eef2ff;
+    }
+    .thread-panel[hidden] { display: none; }
+    .thread-head {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 6px;
+    }
+    .thread-strongs {
+      font-size: .8rem;
+      color: #4338ca;
+      background: #e0e7ff;
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+    .thread-desc {
+      margin: 4px 0 10px;
+      line-height: 1.5;
+      font-size: .92rem;
+    }
+    .thread-section {
+      margin-top: 10px;
+    }
+    .thread-section h4 {
+      margin: 0 0 6px;
+      font-size: .85rem;
+      text-transform: uppercase;
+      letter-spacing: .04em;
+      color: #4338ca;
+    }
+    .thread-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .thread-chip {
+      min-height: 28px !important;
+      padding: 3px 9px !important;
+      font-size: .82rem !important;
+      border-radius: 999px;
+      background: white;
+      border: 1px solid #a5b4fc;
+      color: #3730a3;
+      cursor: pointer;
+    }
+    .thread-chip:hover {
+      background: #c7d2fe !important;
+    }
+    .thread-chip.static {
+      cursor: default;
+      background: #e0e7ff;
+    }
+    .thread-empty {
+      font-size: .88rem;
+      color: #64748b;
+      margin: 6px 0;
+    }
+    html[data-theme="dark"] .thread-panel {
+      background: #171e3a;
+      border-color: #312e81;
+    }
+    html[data-theme="dark"] .thread-strongs {
+      color: #c7d2fe;
+      background: #1e1b4b;
+    }
+    html[data-theme="dark"] .thread-section h4 {
+      color: #a5b4fc;
+    }
+    html[data-theme="dark"] .thread-chip {
+      background: #0f172a;
+      border-color: #4338ca;
+      color: #c7d2fe;
+    }
+
+    /* --- Parallel passages strip (verse panel) --- */
+    .verse-parallel {
+      padding: 8px 14px;
+      border-top: 1px dashed #c7d2fe;
+      background: #eef2ff;
+      font-size: .9rem;
+      line-height: 1.5;
+    }
+    .verse-parallel[hidden] { display: none; }
+    .verse-parallel .parallel-label {
+      font-weight: bold;
+      color: #4338ca;
+      margin-right: 6px;
+    }
+    .parallel-chip {
+      display: inline-block;
+      margin: 3px 6px 3px 0;
+      padding: 3px 10px;
+      min-height: 26px !important;
+      font-size: .82rem !important;
+      border-radius: 999px;
+      background: white;
+      border: 1px solid #a5b4fc;
+      color: #3730a3;
+      cursor: pointer;
+    }
+    .parallel-chip:hover {
+      background: #c7d2fe !important;
+    }
+    html[data-theme="dark"] .verse-parallel {
+      background: #171e3a;
+      border-top-color: #312e81;
+    }
+    html[data-theme="dark"] .parallel-chip {
+      background: #0f172a;
+      border-color: #4338ca;
+      color: #c7d2fe;
+    }
+
+    /* --- Quiz & flashcards pane --- */
+    .quiz-toolbar {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+    .quiz-mode-btn {
+      min-height: 32px !important;
+      padding: 5px 12px !important;
+      font-size: .88rem !important;
+      border-radius: 999px;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      cursor: pointer;
+    }
+    .quiz-mode-btn.active {
+      background: var(--blue);
+      border-color: var(--blue);
+      color: white;
+    }
+    .quiz-score {
+      margin-left: auto;
+      font-size: .88rem;
+      color: #64748b;
+    }
+    .quiz-card {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px;
+      background: white;
+      box-shadow: 0 2px 10px rgba(15,23,42,.06);
+    }
+    html[data-theme="dark"] .quiz-card {
+      background: #0f172a;
+    }
+    .quiz-question {
+      font-size: 1rem;
+      font-weight: bold;
+      margin-bottom: 6px;
+      line-height: 1.45;
+    }
+    .quiz-sub {
+      color: #64748b;
+      font-size: .9rem;
+      margin-bottom: 12px;
+      line-height: 1.5;
+    }
+    .quiz-options {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+      gap: 8px;
+    }
+    .quiz-option {
+      min-height: 40px !important;
+      padding: 8px 12px !important;
+      font-size: .92rem !important;
+      text-align: left;
+      border-radius: 8px;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      cursor: pointer;
+    }
+    .quiz-option:hover:not(:disabled) {
+      background: #e0eaff;
+      border-color: var(--blue);
+    }
+    .quiz-option.correct {
+      background: #dcfce7;
+      border-color: #16a34a;
+      color: #14532d;
+    }
+    .quiz-option.wrong {
+      background: #fee2e2;
+      border-color: #dc2626;
+      color: #7f1d1d;
+    }
+    .quiz-option:disabled {
+      cursor: default;
+      opacity: .85;
+    }
+    html[data-theme="dark"] .quiz-option {
+      background: #1e293b;
+      color: var(--text);
+    }
+    html[data-theme="dark"] .quiz-option.correct {
+      background: #052e16;
+      border-color: #16a34a;
+      color: #86efac;
+    }
+    html[data-theme="dark"] .quiz-option.wrong {
+      background: #450a0a;
+      border-color: #dc2626;
+      color: #fca5a5;
+    }
+    .quiz-feedback {
+      margin-top: 12px;
+      padding: 10px 12px;
+      border-radius: 8px;
+      font-size: .92rem;
+      line-height: 1.5;
+    }
+    .quiz-feedback.ok { background: #f0fdf4; border: 1px solid #86efac; }
+    .quiz-feedback.no { background: #fef2f2; border: 1px solid #fca5a5; }
+    html[data-theme="dark"] .quiz-feedback.ok { background: #052e16; border-color: #16a34a; }
+    html[data-theme="dark"] .quiz-feedback.no { background: #450a0a; border-color: #dc2626; }
+    .quiz-next {
+      margin-top: 10px;
+      min-height: 34px !important;
+      padding: 6px 14px !important;
+    }
+    .flashcard-front, .flashcard-back {
+      font-size: .98rem;
+      line-height: 1.55;
+      margin-bottom: 10px;
+    }
+    .flashcard-back {
+      padding: 10px 12px;
+      background: #f8fafc;
+      border-radius: 8px;
+      border: 1px dashed var(--border);
+    }
+    html[data-theme="dark"] .flashcard-back {
+      background: #1e293b;
+    }
+
+    /* --- Fulfillment statistics pane --- */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 16px;
+    }
+    .stats-card {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px 16px;
+      background: white;
+    }
+    html[data-theme="dark"] .stats-card {
+      background: #0f172a;
+    }
+    .stats-card h4 {
+      margin: 0 0 10px;
+      font-size: .92rem;
+    }
+    .stats-donut-wrap {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .stats-donut {
+      width: 132px;
+      height: 132px;
+      border-radius: 50%;
+      flex-shrink: 0;
+      position: relative;
+    }
+    .stats-donut::after {
+      content: attr(data-total);
+      position: absolute;
+      inset: 26px;
+      background: white;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: bold;
+      font-size: 1.05rem;
+      color: var(--text);
+    }
+    html[data-theme="dark"] .stats-donut::after {
+      background: #0f172a;
+    }
+    .stats-legend {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      font-size: .86rem;
+      line-height: 1.9;
+    }
+    .stats-legend .dot {
+      display: inline-block;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      margin-right: 6px;
+    }
+    .stats-bar-row {
+      display: grid;
+      grid-template-columns: 130px 1fr 54px;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 5px;
+      font-size: .82rem;
+    }
+    .stats-bar-row .bar-label {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .stats-bar-track {
+      display: flex;
+      height: 14px;
+      border-radius: 7px;
+      overflow: hidden;
+      background: #e2e8f0;
+    }
+    html[data-theme="dark"] .stats-bar-track {
+      background: #1e293b;
+    }
+    .stats-bar-fill {
+      height: 100%;
+    }
+    .stats-bar-num {
+      text-align: right;
+      color: #64748b;
+      font-variant-numeric: tabular-nums;
+    }
+    .stats-scroll {
+      max-height: 420px;
+      overflow-y: auto;
+    }
+    .stats-era-row {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 3px;
+      margin-bottom: 9px;
+      font-size: .82rem;
+    }
+    .stats-era-name {
+      font-weight: bold;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .stats-kpis {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .stats-kpi {
+      text-align: center;
+      padding: 10px 6px;
+      border-radius: 8px;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+    }
+    html[data-theme="dark"] .stats-kpi {
+      background: #1e293b;
+    }
+    .stats-kpi strong {
+      display: block;
+      font-size: 1.3rem;
+    }
+    .stats-kpi span {
+      font-size: .76rem;
+      color: #64748b;
+      text-transform: uppercase;
+      letter-spacing: .03em;
+    }
+
+    /* New Tracker chrome hides with the rest in full-page modes. */
+    body[data-active-mode="bible"] .daily-prophecy,
+    body[data-active-mode="concordance"] .daily-prophecy,
+    body[data-active-mode="timeline"] .daily-prophecy,
+    body[data-active-mode="harmony"] .daily-prophecy,
+    body[data-active-mode="eschatology"] .daily-prophecy,
+    body[data-active-mode="studyhub"] .daily-prophecy {
+      display: none !important;
+    }
