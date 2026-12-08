@@ -48,6 +48,11 @@ covering all 66 books of the King James Bible from Genesis 1 to Revelation 22.
     Study Notes, ✅ 1,189-Chapter KJV Reading Progress, and **💾 JSON Backup Export & Restore**).
   - **🎲 Random Prophecy, 🔗 Deep-Link URL Share, 🖨️ Print / PDF Handout, 📲 Offline-First Installable PWA, ⚙️ Collapsible Filters & 🌙 Dark Mode:**
     Built into the sticky top bar with `localStorage`, Service Worker `CacheStorage` (`sw.js`), Web App Manifest (`manifest.json`), and URL hash persistence.
+- **⭐ New study utilities:** row-level ⭐ stars with inline notes, 🔥 study streak with
+  resume-reading button, 💡 Prophecy of the Day, ⌘K / Ctrl+K command palette, saved-view
+  presets, 🧩 cross-reference thread chips with Bible↔Tracker back-navigation, 📊 in-app
+  quiz & fulfillment statistics, parallel-verse panel, 📄 Markdown export of the current
+  view, and 📲 Web Share Target intake (`?text=` / `?url=`).
 - **16,250 prose cross-references + 100% 31,102-verse KJV cross-reference & concordance coverage** —
   every authored row carries verse-level cross-references (`Cross-references: <ch>:<v> → <Ref1>, <Ref2>; ...`)
   and verse-level concordances (`Concordances: <ch>:<v> → <word1>, <word2>, <word3>; ...`)
@@ -65,13 +70,19 @@ covering all 66 books of the King James Bible from Genesis 1 to Revelation 22.
 
 | File | Purpose |
 |---|---|
-| `index.html` | The whole application (7 View Modes: Tracker, Bible Mode, Split View, Concordance, Prophetic Timeline, OT↔NT Harmony, and Study Hub & Heatmap). Styles, data packs and logic are inline; there is no build step. |
+| `index.html` | The application shell (8 View Modes: Tracker, Bible Mode, Split View, Concordance, Prophetic Timeline, OT↔NT Harmony, 4-View Eschatology, and Study Hub & Heatmap). Head metadata, SEO tags, markup and script/style links only; there is no build step. |
+| `styles.css` | The full stylesheet extracted from the page (responsive layout, dark theme, print styles, focus/reduced-motion rules). |
+| `scripts/` | The application logic and data packs, loaded with `defer` in order: `01-tracker-core.js` (rawData + tracker core), `02-pack.js`…`10-pack.js` (Pentateuch through Jude), `11-app.js` (Revelation, all view modes, PWA hooks), `12-features.js` (prophecy of the day, command palette, saved-view presets, Markdown export, share). |
 | `kjv-verses.json` | Complete 66-book, 1,189-chapter, 31,102-verse KJV Bible text + per-verse cross-references (`pair[2]`) + per-verse concordance key words (`pair[3]`) (`6,693 KB` raw / `1,975 KB` gzipped), fetched on demand and cached for offline use. |
-| `manifest.json` | Web App Manifest enabling standalone PWA installation on desktop, Android, and iOS. |
-| `sw.js` | Offline-first Service Worker pre-caching the app shell and full 31,102-verse KJV dataset (`kjv-verses.json`) in `CacheStorage`. |
-| `icon.svg` | Scalable vector KJV 66 Bible & Prophecy app icon (`192x192` / `512x512` / `any maskable`). |
-| `tools/build-verse-text.mjs` | Regenerates `kjv-verses.json` from `index.html`, the canonical KJV text, and the KJV cross-reference dataset. |
+| `manifest.json` | Web App Manifest enabling standalone PWA installation on desktop, Android, and iOS (PNG icons at 192/512 + maskable). |
+| `sw.js` | Offline-first Service Worker: pre-caches the app shell (`index.html`, `styles.css`, `scripts/*`, icons), lazily caches `kjv-verses.json`, and offers an opt-in "download for offline" button. |
+| `robots.txt` / `sitemap.xml` | Crawler hints and the sitemap for search engines. |
+| `icon.svg`, `icon-192.png`, `icon-512.png`, `icon-maskable-512.png`, `apple-touch-icon.png`, `og-image.png` | App/store/social icons rendered from `icon.svg`. |
+| `LICENSE` | MIT for the code; the KJV text itself is public domain. |
+| `tools/build-verse-text.mjs` | Regenerates `kjv-verses.json` from the tracker rows (`index.html` + `scripts/*.js`), the canonical KJV text, and the KJV cross-reference dataset. |
 | `tools/audit.mjs` | Verifies the data (1,822 explicit rows / 2,300 total rows, 16,250 prose cross-references, 7,850 verse-slots with `>= 2` cross-references and `>= 2` concordances, and 31,102 verses + cross-references + concordances in `kjv-verses.json`). No dependencies, no network. |
+| `tools/check-page.mjs` | Verifies the page itself: structure, ARIA wiring, asset existence, SEO meta, and that `sw.js` precaches only files that ship. No browser needed. |
+| `tools/app-source.mjs` | Shared reader that concatenates `index.html` + `scripts/*.js` for the tools above. |
 | `tools/test-gate.mjs` | Breaks a copy of the tracker 17 ways (18 checks total) and checks the audit refuses each one. |
 | `tools/scan-oracles.mjs` | Advisory sweep for prophecy missed in chapters marked "no prophecy". |
 | `tools/kjv-structure.json` | Canonical chapter and verse counts, so the audit needs no download. |
@@ -155,10 +166,11 @@ speech or narrative, so it reports rather than fails.
 ## Deployment
 
 Pushing to `main` triggers `.github/workflows/static.yml`, which publishes the repository
-root to GitHub Pages. Because `index.html` fetches `kjv-verses.json` by relative path,
-both files must be published together — and `tools/` is uploaded too but never requested.
+root to GitHub Pages. Because the page loads `styles.css` and `scripts/*.js` by relative
+path and fetches `kjv-verses.json` the same way, all of them must be published together —
+and `tools/` is uploaded too but never requested.
 
 A separate workflow, `.github/workflows/audit.yml`, runs the full verification suite
-(`audit.mjs`, `test-gate.mjs`, and `kjv-verses.json` drift check) on pushes and pull
-requests, and `.github/workflows/static.yml` runs `node tools/audit.mjs` before uploading
-the Pages artifact so broken data is never deployed.
+(`audit.mjs`, `check-page.mjs`, `test-gate.mjs`, and the `kjv-verses.json` drift check)
+on pushes and pull requests, and `.github/workflows/static.yml` runs `node tools/audit.mjs`
+before uploading the Pages artifact so broken data is never deployed.

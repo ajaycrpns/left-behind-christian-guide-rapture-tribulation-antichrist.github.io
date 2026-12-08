@@ -29,6 +29,7 @@ import os from 'node:os';
 import zlib from 'node:zlib';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
+import { readAppSource } from './app-source.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const argv = process.argv.slice(2);
@@ -83,9 +84,10 @@ const maxVerse = (book, chapter) => canon[book]?.[chapter - 1]?.verses.length ??
 const verseText = (book, chapter, verse) =>
   canon[book]?.[chapter - 1]?.verses[verse - 1]?.text ?? null;
 
-/* ---------- 2. read the tracker rows out of index.html ---------- */
+/* ---------- 2. read the tracker rows out of the app source ---------- */
+/* index.html plus scripts/*.js — the data packs moved out of the HTML. */
 
-const html = fs.readFileSync(INDEX, 'utf8');
+const html = readAppSource(ROOT);
 
 /** Pull every row array literal out of the data packs. */
 function parseRows(source) {
@@ -130,7 +132,7 @@ function parseRows(source) {
 
 const rows = parseRows(html);
 if (!rows.length) {
-  console.error('No tracker rows found in index.html — aborting.');
+  console.error('No tracker rows found in index.html or scripts/*.js — aborting.');
   process.exit(1);
 }
 console.log(`tracker rows parsed: ${rows.length}`);

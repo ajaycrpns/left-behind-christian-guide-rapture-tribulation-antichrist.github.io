@@ -29,6 +29,13 @@ jobs:
       - name: Check the tracker data
         run: node tools/audit.mjs
 
+      # Verifies the page itself: one h1, no duplicate ids, skip link and
+      # ARIA wiring resolve, summary cards are buttons, every referenced
+      # asset exists, SEO meta is present, and sw.js precaches only files
+      # that ship. No browser needed.
+      - name: Check the page markup and wiring
+        run: node tools/check-page.mjs
+
       # Proves the audit above still catches what it is for. It breaks a
       # copy of the tracker in each of a dozen ways and expects a failure
       # every time, so a check that quietly stops working is caught here
