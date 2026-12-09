@@ -2234,6 +2234,7 @@
     if (typeof syncUrlHashState === "function") {
       syncUrlHashState();
     }
+    if (audioReadingActive) stopBibleAudioReader();
     bibleReaderBody.textContent = "Loading chapter text…";
 
     loadVerseData()
@@ -5487,6 +5488,10 @@
   let audioPaused = false;
   let audioVerseQueue = [];
   let audioCurrentIndex = 0;
+  // Incremented whenever a session starts/stops so utterance events from a
+  // cancelled (stale) session can never kill the session that replaced it.
+  let audioSessionId = 0;
+  let audioKeepaliveTimer = null;
 
   function clearSpeakingHighlight() {
     if (!bibleReaderBody) return;
@@ -5500,6 +5505,11 @@
     audioPaused = false;
     audioVerseQueue = [];
     audioCurrentIndex = 0;
+    audioSessionId++;
+    if (audioKeepaliveTimer) {
+      clearInterval(audioKeepaliveTimer);
+      audioKeepaliveTimer = null;
+    }
     try {
       if (typeof window.speechSynthesis !== "undefined") {
         window.speechSynthesis.cancel();
@@ -5516,8 +5526,17 @@
   }
 
   function speakNextBibleVerse() {
-    if (!audioReadingActive || audioCurrentIndex >= audioVerseQueue.length) {
+    if (!audioReadingActive) {
       stopBibleAudioReader();
+      return;
+    }
+    if (audioCurrentIndex >= audioVerseQueue.length) {
+      // Natural end of the chapter: clean up and confirm, so a silent stop
+      // is never mistaken for TTS failing.
+      const finishedRef = `${bibleBook} ${bibleChapter}`;
+      const finishedCount = audioVerseQueue.length;
+      stopBibleAudioReader();
+      showToast(`✅ Finished reading ${finishedRef} (${finishedCount} verses)`);
       return;
     }
     const vEntry = audioVerseQueue[audioCurrentIndex];
@@ -5533,20 +5552,83 @@
       stopBibleAudioReader();
       return;
     }
+    const sid = audioSessionId;
     const utter = new window.SpeechSynthesisUtterance(
       `${ audioCurrentIndex === 0 ? `${bibleBook} chapter ${bibleChapter}. ` : "" }Verse ${vEntry.verse}. ${vEntry.text}`
     );
     const rate = bibleAudioSpeedSelect ? Number(bibleAudioSpeedSelect.value) || 1 : 1;
     utter.rate = rate;
     utter.onend = () => {
-      if (!audioReadingActive) return;
+      if (!audioReadingActive || sid !== audioSessionId) return;
       audioCurrentIndex++;
       speakNextBibleVerse();
     };
-    utter.onerror = () => {
+    utter.onerror = ev => {
+      // Events from a superseded session (our own cancel()/restart) must not
+      // stop the current reading.
+      if (sid !== audioSessionId) return;
+      const err = ev && ev.error ? String(ev.error) : "";
       stopBibleAudioReader();
+      if (err && err !== "interrupted" && err !== "canceled" && err !== "end-of-stream") {
+        showToast(`🔇 Audio reading failed (${err})`);
+      }
     };
     window.speechSynthesis.speak(utter);
+  }
+
+  function startAudioKeepalive() {
+    if (audioKeepaliveTimer) return;
+    // Chrome silently pauses speech synthesis after ~15s of continuous
+    // output; nudge it back unless the user paused on purpose.
+    audioKeepaliveTimer = setInterval(() => {
+      if (!audioReadingActive || audioPaused) return;
+      try {
+        if (window.speechSynthesis.speaking && window.speechSynthesis.paused) {
+          window.speechSynthesis.resume();
+        }
+      } catch (_) {}
+    }, 10000);
+  }
+
+  function beginBibleAudioReading(preVerses) {
+    const verses = preVerses && preVerses.length
+      ? preVerses
+      : chapterVerses(bibleBook, bibleChapter);
+    if (!verses.length) {
+      showToast(`🔊 No verse text available for ${bibleBook} ${bibleChapter}`);
+      return;
+    }
+    audioSessionId++;
+    const mySid = audioSessionId;
+    let speakAfterCancel = false;
+    try {
+      if (window.speechSynthesis.speaking || window.speechSynthesis.pending) {
+        // Leftover speech: cancel first, then start shortly after — some
+        // browsers drop speak() calls made in the same tick as cancel().
+        window.speechSynthesis.cancel();
+        speakAfterCancel = true;
+      }
+    } catch (_) {}
+    audioVerseQueue = verses;
+    audioCurrentIndex = 0;
+    audioReadingActive = true;
+    audioPaused = false;
+    bibleAudioToggleBtn.textContent = "⏸️ Pause Audio";
+    bibleAudioToggleBtn.classList.add("primary-button");
+    if (bibleAudioStopBtn) bibleAudioStopBtn.hidden = false;
+    showToast(`🔊 Reading ${bibleBook} ${bibleChapter} aloud (${verses.length} verses)`);
+    startAudioKeepalive();
+    if (speakAfterCancel) {
+      setTimeout(() => {
+        // Session guard: if the user stopped/restarted within the window,
+        // this stale timer must not speak into the new session.
+        if (mySid === audioSessionId && audioReadingActive && !audioPaused) {
+          speakNextBibleVerse();
+        }
+      }, 80);
+    } else {
+      speakNextBibleVerse();
+    }
   }
 
   if (bibleAudioToggleBtn) {
@@ -5556,27 +5638,30 @@
         return;
       }
       if (!audioReadingActive) {
-        loadVerseData().then(() => {
-          const verses = chapterVerses(bibleBook, bibleChapter);
-          if (!verses.length) return;
-          window.speechSynthesis.cancel();
-          audioVerseQueue = verses;
-          audioCurrentIndex = 0;
-          audioReadingActive = true;
-          audioPaused = false;
-          bibleAudioToggleBtn.textContent = "⏸️ Pause Audio";
-          bibleAudioToggleBtn.classList.add("primary-button");
-          if (bibleAudioStopBtn) bibleAudioStopBtn.hidden = false;
-          showToast(`🔊 Reading ${bibleBook} ${bibleChapter} aloud (${verses.length} verses)`);
-          speakNextBibleVerse();
-        });
+        const ready = chapterVerses(bibleBook, bibleChapter);
+        if (ready.length) {
+          // Verse text already loaded — start inside this user gesture so
+          // iOS/Safari (speak() must run during a gesture) works.
+          beginBibleAudioReading(ready);
+        } else {
+          loadVerseData()
+            .then(() => beginBibleAudioReading())
+            .catch(err => {
+              showToast(`🔊 Could not start reading: ${err && err.message ? err.message : err}`);
+            });
+        }
       } else if (!audioPaused) {
         audioPaused = true;
         window.speechSynthesis.pause();
         bibleAudioToggleBtn.textContent = "▶️ Resume Audio";
       } else {
         audioPaused = false;
-        window.speechSynthesis.resume();
+        if (!window.speechSynthesis.speaking && !window.speechSynthesis.pending) {
+          // Pause landed before the first verse started — start it now.
+          speakNextBibleVerse();
+        } else {
+          window.speechSynthesis.resume();
+        }
         bibleAudioToggleBtn.textContent = "⏸️ Pause Audio";
       }
     });
