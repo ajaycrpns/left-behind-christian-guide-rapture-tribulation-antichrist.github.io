@@ -13,7 +13,7 @@
  * Bump CACHE_NAME whenever the shell assets change (index.html, styles,
  * scripts, icons) so old caches are purged on activate.
  */
-const CACHE_NAME = "kjv-prophecy-tracker-v6";
+const CACHE_NAME = "kjv-prophecy-tracker-v7";
 const CORE_ASSETS = [
   "./",
   "./index.html",
