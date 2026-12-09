@@ -5492,6 +5492,7 @@
   // cancelled (stale) session can never kill the session that replaced it.
   let audioSessionId = 0;
   let audioKeepaliveTimer = null;
+  let audioWatchdogTimer = null;
 
   function clearSpeakingHighlight() {
     if (!bibleReaderBody) return;
@@ -5510,6 +5511,7 @@
       clearInterval(audioKeepaliveTimer);
       audioKeepaliveTimer = null;
     }
+    clearAudioWatchdog();
     try {
       if (typeof window.speechSynthesis !== "undefined") {
         window.speechSynthesis.cancel();
@@ -5574,6 +5576,47 @@
       }
     };
     window.speechSynthesis.speak(utter);
+    armBibleAudioWatchdog(sid);
+  }
+
+  function clearAudioWatchdog() {
+    if (audioWatchdogTimer) {
+      clearTimeout(audioWatchdogTimer);
+      audioWatchdogTimer = null;
+    }
+  }
+
+  // speak() can be accepted and then produce nothing (stuck queue, missing
+  // voices, blocked output) with no error event. Nudge a pending utterance
+  // after 700ms; if speech still never starts by ~2.2s, stop and say why.
+  function armBibleAudioWatchdog(sid) {
+    clearAudioWatchdog();
+    const bail = () => sid !== audioSessionId || !audioReadingActive || audioPaused;
+    const finalCheck = () => {
+      audioWatchdogTimer = null;
+      if (bail()) return;
+      let ss = null;
+      try { ss = window.speechSynthesis; } catch (_) { return; }
+      if (ss && ss.speaking) return; // running fine
+      let voices = -1;
+      try {
+        voices = ss && typeof ss.getVoices === "function" ? ss.getVoices().length : -1;
+      } catch (_) {}
+      stopBibleAudioReader();
+      showToast(voices === 0
+        ? "🔇 No audio output — this browser reports no speech voices. Check system voices/volume."
+        : "🔇 Browser accepted the read-aloud command but produced no sound. Check tab and system volume, then tap Read Aloud again.");
+    };
+    audioWatchdogTimer = setTimeout(() => {
+      if (bail()) { audioWatchdogTimer = null; return; }
+      try {
+        const ss = window.speechSynthesis;
+        if (ss && !ss.speaking && ss.pending && typeof ss.resume === "function") {
+          ss.resume(); // nudge a stuck queue (known Chrome quirk)
+        }
+      } catch (_) {}
+      audioWatchdogTimer = setTimeout(finalCheck, 1500);
+    }, 700);
   }
 
   function startAudioKeepalive() {
@@ -5644,11 +5687,13 @@
           // iOS/Safari (speak() must run during a gesture) works.
           beginBibleAudioReading(ready);
         } else {
-          loadVerseData()
-            .then(() => beginBibleAudioReading())
-            .catch(err => {
-              showToast(`🔊 Could not start reading: ${err && err.message ? err.message : err}`);
-            });
+          // iOS/Safari only allow speak() during a user gesture, and a promise
+          // callback is no longer one — starting there fails SILENTLY. Load the
+          // text instead and ask for a second tap (that tap carries the gesture).
+          showToast("⏳ Loading verse text — tap Read Aloud again to start");
+          loadVerseData().catch(err => {
+            showToast(`🔊 Could not start reading: ${err && err.message ? err.message : err}`);
+          });
         }
       } else if (!audioPaused) {
         audioPaused = true;
