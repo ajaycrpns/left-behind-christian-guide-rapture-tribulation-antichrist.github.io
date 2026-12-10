@@ -5576,7 +5576,7 @@
       }
     };
     window.speechSynthesis.speak(utter);
-    armBibleAudioWatchdog(sid);
+    armBibleAudioWatchdog(sid, utter);
   }
 
   function clearAudioWatchdog() {
@@ -5588,33 +5588,55 @@
 
   // speak() can be accepted and then produce nothing (stuck queue, missing
   // voices, blocked output) with no error event. Nudge a pending utterance
-  // after 700ms; if speech still never starts by ~2.2s, stop and say why.
-  function armBibleAudioWatchdog(sid) {
+  // after 700ms. If speech still never starts AND there are no voices yet,
+  // allow one extra window: the TTS service may be binding lazily (Android
+  // starts it on first speak) or voices may load late (iOS) — re-trigger the
+  // utterance once if it was dropped, then fail with actionable guidance.
+  function armBibleAudioWatchdog(sid, utter) {
     clearAudioWatchdog();
+    let extended = false;
     const bail = () => sid !== audioSessionId || !audioReadingActive || audioPaused;
+    const synth = () => { try { return window.speechSynthesis; } catch (_) { return null; } };
+    const voiceCount = () => {
+      const ss = synth();
+      try {
+        return ss && typeof ss.getVoices === "function" ? ss.getVoices().length : -1;
+      } catch (_) { return -1; }
+    };
+    const nudge = () => {
+      const ss = synth();
+      if (ss && !ss.speaking && ss.pending && typeof ss.resume === "function") {
+        ss.resume(); // nudge a stuck queue (known Chrome quirk)
+      }
+    };
+    const fail = () => {
+      const voices = voiceCount();
+      stopBibleAudioReader();
+      showToast(voices === 0
+        ? "🔇 No speech voices found — enable a text-to-speech voice on this device (Windows: Settings → Speech; macOS: Accessibility → Spoken Content; Android: TTS engine), then reload and try again."
+        : "🔇 Browser accepted the read-aloud command but produced no sound. Check tab and system volume, then tap Read Aloud again.",
+        voices === 0 ? 8000 : 6000);
+    };
     const finalCheck = () => {
       audioWatchdogTimer = null;
       if (bail()) return;
-      let ss = null;
-      try { ss = window.speechSynthesis; } catch (_) { return; }
+      const ss = synth();
       if (ss && ss.speaking) return; // running fine
-      let voices = -1;
-      try {
-        voices = ss && typeof ss.getVoices === "function" ? ss.getVoices().length : -1;
-      } catch (_) {}
-      stopBibleAudioReader();
-      showToast(voices === 0
-        ? "🔇 No audio output — this browser reports no speech voices. Check system voices/volume."
-        : "🔇 Browser accepted the read-aloud command but produced no sound. Check tab and system volume, then tap Read Aloud again.");
+      if (!extended && voiceCount() === 0) {
+        extended = true;
+        if (ss && !ss.speaking && !ss.pending && utter && typeof ss.speak === "function") {
+          try { ss.speak(utter); } catch (_) {}
+        } else {
+          nudge();
+        }
+        audioWatchdogTimer = setTimeout(finalCheck, 3000);
+        return;
+      }
+      fail();
     };
     audioWatchdogTimer = setTimeout(() => {
       if (bail()) { audioWatchdogTimer = null; return; }
-      try {
-        const ss = window.speechSynthesis;
-        if (ss && !ss.speaking && ss.pending && typeof ss.resume === "function") {
-          ss.resume(); // nudge a stuck queue (known Chrome quirk)
-        }
-      } catch (_) {}
+      nudge();
       audioWatchdogTimer = setTimeout(finalCheck, 1500);
     }, 700);
   }
