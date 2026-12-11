@@ -5484,6 +5484,7 @@
   const bibleAudioToggleBtn = document.getElementById("bibleAudioToggleBtn");
   const bibleAudioStopBtn = document.getElementById("bibleAudioStopBtn");
   const bibleAudioSpeedSelect = document.getElementById("bibleAudioSpeedSelect");
+  const bibleAudioVoiceSelect = document.getElementById("bibleAudioVoiceSelect");
   let audioReadingActive = false;
   let audioPaused = false;
   let audioVerseQueue = [];
@@ -5560,6 +5561,11 @@
     );
     const rate = bibleAudioSpeedSelect ? Number(bibleAudioSpeedSelect.value) || 1 : 1;
     utter.rate = rate;
+    const chosenVoice = resolveAudioVoice();
+    if (chosenVoice) {
+      utter.voice = chosenVoice;
+      if (chosenVoice.lang) utter.lang = chosenVoice.lang;
+    }
     utter.onend = () => {
       if (!audioReadingActive || sid !== audioSessionId) return;
       audioCurrentIndex++;
@@ -5639,6 +5645,68 @@
       nudge();
       audioWatchdogTimer = setTimeout(finalCheck, 1500);
     }, 700);
+  }
+
+  const AUDIO_VOICE_KEY = "kjvAudioVoiceURI";
+
+  function storedAudioVoiceUri() {
+    try {
+      return (typeof localStorage !== "undefined" && localStorage.getItem(AUDIO_VOICE_KEY)) || "";
+    } catch (_) { return ""; }
+  }
+
+  // Resolve the picked voice against the LIVE voice list at speak time — a
+  // stored reference goes stale when OS voices are added/removed.
+  function resolveAudioVoice() {
+    try {
+      const uri = storedAudioVoiceUri();
+      if (!uri || typeof window.speechSynthesis === "undefined" ||
+          typeof window.speechSynthesis.getVoices !== "function") return null;
+      const voices = window.speechSynthesis.getVoices() || [];
+      for (const v of voices) {
+        if (v && v.voiceURI === uri) return v;
+      }
+    } catch (_) {}
+    return null;
+  }
+
+  function populateBibleVoiceSelect() {
+    if (!bibleAudioVoiceSelect) return;
+    let voices = [];
+    try {
+      voices = (typeof window.speechSynthesis !== "undefined" &&
+                typeof window.speechSynthesis.getVoices === "function")
+        ? (window.speechSynthesis.getVoices() || []) : [];
+    } catch (_) {}
+    const keep = bibleAudioVoiceSelect.value || storedAudioVoiceUri();
+    const seen = new Set();
+    const items = [];
+    for (const v of voices) {
+      if (!v || !v.voiceURI || seen.has(v.voiceURI)) continue;
+      seen.add(v.voiceURI);
+      items.push(v);
+    }
+    // English voices first (KJV text), then by language and name.
+    items.sort((a, b) => {
+      const ae = String(a.lang || "").toLowerCase().startsWith("en") ? 0 : 1;
+      const be = String(b.lang || "").toLowerCase().startsWith("en") ? 0 : 1;
+      if (ae !== be) return ae - be;
+      const al = String(a.lang || ""), bl = String(b.lang || "");
+      if (al !== bl) return al < bl ? -1 : 1;
+      return String(a.name || "").localeCompare(String(b.name || ""));
+    });
+    bibleAudioVoiceSelect.innerHTML = "";
+    const def = document.createElement("option");
+    def.value = "";
+    def.textContent = "Default voice";
+    bibleAudioVoiceSelect.appendChild(def);
+    for (const v of items) {
+      const opt = document.createElement("option");
+      opt.value = v.voiceURI;
+      opt.textContent = `${v.name || v.voiceURI} (${v.lang || "?"})`;
+      bibleAudioVoiceSelect.appendChild(opt);
+    }
+    bibleAudioVoiceSelect.value = items.some(v => v.voiceURI === keep) ? keep : "";
   }
 
   function startAudioKeepalive() {
@@ -5738,6 +5806,27 @@
     bibleAudioStopBtn.addEventListener("click", () => {
       stopBibleAudioReader();
       showToast("⏹️ Stopped audio reading");
+    });
+  }
+
+  if (bibleAudioVoiceSelect) {
+    populateBibleVoiceSelect();
+    try {
+      if (typeof window.speechSynthesis !== "undefined" &&
+          typeof window.speechSynthesis.addEventListener === "function") {
+        // Voices often arrive after page load (Chrome) or once the TTS
+        // service binds (Android) — rebuild the list when they do.
+        window.speechSynthesis.addEventListener("voiceschanged", populateBibleVoiceSelect);
+      }
+    } catch (_) {}
+    bibleAudioVoiceSelect.addEventListener("change", () => {
+      try {
+        if (typeof localStorage !== "undefined") {
+          localStorage.setItem(AUDIO_VOICE_KEY, bibleAudioVoiceSelect.value || "");
+        }
+      } catch (_) {}
+      const sel = bibleAudioVoiceSelect.options[bibleAudioVoiceSelect.selectedIndex];
+      showToast(`🗣️ Voice: ${sel ? sel.textContent : "Default voice"}`);
     });
   }
 
